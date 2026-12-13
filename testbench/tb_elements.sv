@@ -970,3 +970,125 @@ endmodule
        end
     
  endmodule 
+ 
+ 
+ 
+ 
+ module tb_Clb_to_SwBox_Connector;
+ 
+    logic [80-1:0]  W_output_logic;
+    logic bit0_out, bit0_Mem_out, bit0_O_6, bit0_O_5, bit0_Sum_0, bit0_Sum_1, bit0_Cout_lower, bit0_Sum_2, bit0_Sum_3, bit0_Cout_upper,bit1_O_6, bit1_O_5, bit1_Sum_0, bit1_Sum_1, bit1_Cout_lower, bit1_Sum_2, bit1_Sum_3, bit1_Cout_upper, bit1_out, bit1_Mem_out,
+                                  bit2_O_6, bit2_O_5, bit2_Sum_0, bit2_Sum_1, bit2_Cout_lower, bit2_Sum_2, bit2_Sum_3, bit2_Cout_upper, bit2_out, bit2_Mem_out,bit3_O_6, bit3_O_5, bit3_Sum_0, bit3_Sum_1, bit3_Cout_lower, bit3_Sum_2, bit3_Sum_3, bit3_Cout_upper, bit3_out, bit3_Mem_out,
+                                  bit4_O_6, bit4_O_5, bit4_Sum_0, bit4_Sum_1, bit4_Cout_lower, bit4_Sum_2, bit4_Sum_3, bit4_Cout_upper, bit4_out, bit4_Mem_out,bit5_O_6, bit5_O_5, bit5_Sum_0, bit5_Sum_1, bit5_Cout_lower, bit5_Sum_2, bit5_Sum_3, bit5_Cout_upper, bit5_out, bit5_Mem_out,
+                                  bit6_O_6, bit6_O_5, bit6_Sum_0, bit6_Sum_1, bit6_Cout_lower, bit6_Sum_2, bit6_Sum_3, bit6_Cout_upper, bit6_out, bit6_Mem_out,bit7_O_6, bit7_O_5, bit7_Sum_0, bit7_Sum_1, bit7_Cout_lower, bit7_Sum_2, bit7_Sum_3, bit7_Cout_upper, bit7_out, bit7_Mem_out;
+             
+        Clb_to_SwBox_Connector DUT (.W_output_logic(W_output_logic),
+                                    .bit0_out(bit0_out), .bit0_Mem_out(bit0_Mem_out), .bit0_O_6(bit0_O_6), .bit0_O_5(bit0_O_5), .bit0_Sum_0(bit0_Sum_0), .bit0_Sum_1(bit0_Sum_1), .bit0_Cout_lower(bit0_Cout_lower), .bit0_Sum_2(bit0_Sum_2), .bit0_Sum_3(bit0_Sum_3), .bit0_Cout_upper(bit0_Cout_upper),
+                                    .bit1_O_6(bit1_O_6), .bit1_O_5(bit1_O_5), .bit1_Sum_0(bit1_Sum_0), .bit1_Sum_1(bit1_Sum_1), .bit1_Cout_lower(bit1_Cout_lower), .bit1_Sum_2(bit1_Sum_2), .bit1_Sum_3(bit1_Sum_3), .bit1_Cout_upper(bit1_Cout_upper), .bit1_out(bit1_out), .bit1_Mem_out(bit1_Mem_out), 
+                                    .bit2_O_6(bit2_O_6), .bit2_O_5(bit2_O_5), .bit2_Sum_0(bit2_Sum_0), .bit2_Sum_1(bit2_Sum_1), .bit2_Cout_lower(bit2_Cout_lower), .bit2_Sum_2(bit2_Sum_2), .bit2_Sum_3(bit2_Sum_3), .bit2_Cout_upper(bit2_Cout_upper), .bit2_out(bit2_out), .bit2_Mem_out(bit2_Mem_out),
+                                    .bit3_O_6(bit3_O_6), .bit3_O_5(bit3_O_5), .bit3_Sum_0(bit3_Sum_0), .bit3_Sum_1(bit3_Sum_1), .bit3_Cout_lower(bit3_Cout_lower), .bit3_Sum_2(bit3_Sum_2), .bit3_Sum_3(bit3_Sum_3), .bit3_Cout_upper(bit3_Cout_upper), .bit3_out(bit3_out), .bit3_Mem_out(bit3_Mem_out),
+                                    .bit4_O_6(bit4_O_6), .bit4_O_5(bit4_O_5), .bit4_Sum_0(bit4_Sum_0), .bit4_Sum_1(bit4_Sum_1), .bit4_Cout_lower(bit4_Cout_lower), .bit4_Sum_2(bit4_Sum_2), .bit4_Sum_3(bit4_Sum_3), .bit4_Cout_upper(bit4_Cout_upper), .bit4_out(bit4_out), .bit4_Mem_out(bit4_Mem_out),
+                                    .bit5_O_6(bit5_O_6), .bit5_O_5(bit5_O_5), .bit5_Sum_0(bit5_Sum_0), .bit5_Sum_1(bit5_Sum_1), .bit5_Cout_lower(bit5_Cout_lower), .bit5_Sum_2(bit5_Sum_2), .bit5_Sum_3(bit5_Sum_3), .bit5_Cout_upper(bit5_Cout_upper), .bit5_out(bit5_out), .bit5_Mem_out(bit5_Mem_out),
+                                    .bit6_O_6(bit6_O_6), .bit6_O_5(bit6_O_5), .bit6_Sum_0(bit6_Sum_0), .bit6_Sum_1(bit6_Sum_1), .bit6_Cout_lower(bit6_Cout_lower), .bit6_Sum_2(bit6_Sum_2), .bit6_Sum_3(bit6_Sum_3), .bit6_Cout_upper(bit6_Cout_upper), .bit6_out(bit6_out), .bit6_Mem_out(bit6_Mem_out),
+                                    .bit7_O_6(bit7_O_6), .bit7_O_5(bit7_O_5), .bit7_Sum_0(bit7_Sum_0), .bit7_Sum_1(bit7_Sum_1), .bit7_Cout_lower(bit7_Cout_lower), .bit7_Sum_2(bit7_Sum_2), .bit7_Sum_3(bit7_Sum_3), .bit7_Cout_upper(bit7_Cout_upper), .bit7_out(bit7_out), .bit7_Mem_out(bit7_Mem_out) );
+
+        initial 
+            begin
+                $dumpfile("dump.vcd");
+                $dumpvars(0, tb_Clb_to_SwBox_Connector);
+                
+                #10;
+                bit0_O_6        = 0 ;
+                bit0_Mem_out    = 0 ;
+                bit0_out        = 1 ;
+                #10;
+                #10;
+                bit0_O_6        = 0 ;
+                bit0_Mem_out    = 1 ;
+                bit0_out        = 0 ;
+                #10;
+                #10;
+                bit0_O_6        = 0 ;
+                bit0_Mem_out    = 1 ;
+                bit0_out        = 1 ;
+                #10;
+                #10;
+                bit0_O_6        = 1 ;
+                bit0_Mem_out    = 0 ;
+                bit0_out        = 0 ;
+                #10;
+            end
+ endmodule;
+ 
+ 
+ 
+ 
+ module tb_SwBox_to_Clb_Connector;
+ 
+    logic  [139-1:0]    E_output_logic;
+    
+    
+   logic Cin_8_to_16, Cin_16_to_24, Cin_24_to_32, bit0_a, bit0_b, bit0_c, bit0_d, bit0_e, bit0_f, bit0_Data_in, bit0_write_en_0, bit0_write_en_1, bit0_write_en_2, bit0_write_en_3, bit0_write_en_4, bit0_write_en_5, bit0_write_en_6, 
+        bit0_write_en_7, bit0_Cin_bits0, bit0_Cin_bits1, bit1_a, bit1_b, bit1_c, bit1_d, bit1_e, bit1_f, bit1_Data_in, bit1_write_en_0, bit1_write_en_1, bit1_write_en_2, bit1_write_en_3, bit1_write_en_4, bit1_write_en_5, bit1_write_en_6, 
+        bit1_write_en_7, bit1_Cin_bits1, bit2_a, bit2_b, bit2_c, bit2_d, bit2_e, bit2_f, bit2_Data_in, bit2_write_en_0, bit2_write_en_1, bit2_write_en_2, bit2_write_en_3, bit2_write_en_4, bit2_write_en_5, bit2_write_en_6, bit2_write_en_7, 
+        bit2_Cin_bits1, bit3_a, bit3_b, bit3_c, bit3_d, bit3_e, bit3_f, bit3_Data_in, bit3_write_en_0, bit3_write_en_1, bit3_write_en_2, bit3_write_en_3, bit3_write_en_4, bit3_write_en_5, bit3_write_en_6, bit3_write_en_7, bit3_Cin_bits1, 
+        bit4_a, bit4_b, bit4_c, bit4_d, bit4_e, bit4_f, bit4_Data_in,  bit4_write_en_0, bit4_write_en_1, bit4_write_en_2, bit4_write_en_3, bit4_write_en_4, bit4_write_en_5, bit4_write_en_6, bit4_write_en_7, bit4_Cin_bits1, bit5_a, bit5_b,
+         bit5_c, bit5_d, bit5_e, bit5_f, bit5_Data_in, bit5_write_en_0, bit5_write_en_1, bit5_write_en_2, bit5_write_en_3, bit5_write_en_4, bit5_write_en_5, bit5_write_en_6, bit5_write_en_7,  bit5_Cin_bits1, bit6_a, bit6_b, bit6_c, bit6_d,
+          bit6_e, bit6_f, bit6_Data_in, bit6_write_en_0, bit6_write_en_1, bit6_write_en_2, bit6_write_en_3, bit6_write_en_4, bit6_write_en_5, bit6_write_en_6, bit6_write_en_7, bit6_Cin_bits1, bit7_a, bit7_b, bit7_c, bit7_d, bit7_e, bit7_f, 
+          bit7_Data_in, bit7_write_en_0, bit7_write_en_1, bit7_write_en_2, bit7_write_en_3, bit7_write_en_4, bit7_write_en_5, bit7_write_en_6, bit7_write_en_7, bit7_Cin_bits1;
+ 
+ 
+      
+ 
+         
+         SwBox_to_Clb_Connector dut (
+             .E_output_logic(E_output_logic),
+         
+             .Cin_8_to_16(Cin_8_to_16), .Cin_16_to_24(Cin_16_to_24), .Cin_24_to_32(Cin_24_to_32),
+         
+             .bit0_a(bit0_a), .bit0_b(bit0_b), .bit0_c(bit0_c), .bit0_d(bit0_d), .bit0_e(bit0_e), .bit0_f(bit0_f), .bit0_Data_in(bit0_Data_in), .bit0_write_en_0(bit0_write_en_0), .bit0_write_en_1(bit0_write_en_1), .bit0_write_en_2(bit0_write_en_2), .bit0_write_en_3(bit0_write_en_3), .bit0_write_en_4(bit0_write_en_4), .bit0_write_en_5(bit0_write_en_5), .bit0_write_en_6(bit0_write_en_6), .bit0_write_en_7(bit0_write_en_7), .bit0_Cin_bits0(bit0_Cin_bits0), .bit0_Cin_bits1(bit0_Cin_bits1),
+         
+             .bit1_a(bit1_a), .bit1_b(bit1_b), .bit1_c(bit1_c), .bit1_d(bit1_d), .bit1_e(bit1_e), .bit1_f(bit1_f), .bit1_Data_in(bit1_Data_in), .bit1_write_en_0(bit1_write_en_0), .bit1_write_en_1(bit1_write_en_1), .bit1_write_en_2(bit1_write_en_2), .bit1_write_en_3(bit1_write_en_3), .bit1_write_en_4(bit1_write_en_4), .bit1_write_en_5(bit1_write_en_5), .bit1_write_en_6(bit1_write_en_6), .bit1_write_en_7(bit1_write_en_7), .bit1_Cin_bits1(bit1_Cin_bits1),
+         
+             .bit2_a(bit2_a), .bit2_b(bit2_b), .bit2_c(bit2_c), .bit2_d(bit2_d), .bit2_e(bit2_e), .bit2_f(bit2_f), .bit2_Data_in(bit2_Data_in), .bit2_write_en_0(bit2_write_en_0), .bit2_write_en_1(bit2_write_en_1), .bit2_write_en_2(bit2_write_en_2), .bit2_write_en_3(bit2_write_en_3), .bit2_write_en_4(bit2_write_en_4), .bit2_write_en_5(bit2_write_en_5), .bit2_write_en_6(bit2_write_en_6), .bit2_write_en_7(bit2_write_en_7), .bit2_Cin_bits1(bit2_Cin_bits1),
+         
+             .bit3_a(bit3_a), .bit3_b(bit3_b), .bit3_c(bit3_c), .bit3_d(bit3_d), .bit3_e(bit3_e), .bit3_f(bit3_f), .bit3_Data_in(bit3_Data_in), .bit3_write_en_0(bit3_write_en_0), .bit3_write_en_1(bit3_write_en_1), .bit3_write_en_2(bit3_write_en_2), .bit3_write_en_3(bit3_write_en_3), .bit3_write_en_4(bit3_write_en_4), .bit3_write_en_5(bit3_write_en_5), .bit3_write_en_6(bit3_write_en_6), .bit3_write_en_7(bit3_write_en_7), .bit3_Cin_bits1(bit3_Cin_bits1),
+         
+             .bit4_a(bit4_a), .bit4_b(bit4_b), .bit4_c(bit4_c), .bit4_d(bit4_d), .bit4_e(bit4_e), .bit4_f(bit4_f), .bit4_Data_in(bit4_Data_in), .bit4_write_en_0(bit4_write_en_0), .bit4_write_en_1(bit4_write_en_1), .bit4_write_en_2(bit4_write_en_2), .bit4_write_en_3(bit4_write_en_3), .bit4_write_en_4(bit4_write_en_4), .bit4_write_en_5(bit4_write_en_5), .bit4_write_en_6(bit4_write_en_6), .bit4_write_en_7(bit4_write_en_7), .bit4_Cin_bits1(bit4_Cin_bits1),
+         
+             .bit5_a(bit5_a), .bit5_b(bit5_b), .bit5_c(bit5_c), .bit5_d(bit5_d), .bit5_e(bit5_e), .bit5_f(bit5_f), .bit5_Data_in(bit5_Data_in), .bit5_write_en_0(bit5_write_en_0), .bit5_write_en_1(bit5_write_en_1), .bit5_write_en_2(bit5_write_en_2), .bit5_write_en_3(bit5_write_en_3), .bit5_write_en_4(bit5_write_en_4), .bit5_write_en_5(bit5_write_en_5), .bit5_write_en_6(bit5_write_en_6), .bit5_write_en_7(bit5_write_en_7), .bit5_Cin_bits1(bit5_Cin_bits1),
+         
+             .bit6_a(bit6_a), .bit6_b(bit6_b), .bit6_c(bit6_c), .bit6_d(bit6_d), .bit6_e(bit6_e), .bit6_f(bit6_f), .bit6_Data_in(bit6_Data_in), .bit6_write_en_0(bit6_write_en_0), .bit6_write_en_1(bit6_write_en_1), .bit6_write_en_2(bit6_write_en_2), .bit6_write_en_3(bit6_write_en_3), .bit6_write_en_4(bit6_write_en_4), .bit6_write_en_5(bit6_write_en_5), .bit6_write_en_6(bit6_write_en_6), .bit6_write_en_7(bit6_write_en_7), .bit6_Cin_bits1(bit6_Cin_bits1),
+         
+             .bit7_a(bit7_a), .bit7_b(bit7_b), .bit7_c(bit7_c), .bit7_d(bit7_d), .bit7_e(bit7_e), .bit7_f(bit7_f), .bit7_Data_in(bit7_Data_in), .bit7_write_en_0(bit7_write_en_0), .bit7_write_en_1(bit7_write_en_1), .bit7_write_en_2(bit7_write_en_2), .bit7_write_en_3(bit7_write_en_3), .bit7_write_en_4(bit7_write_en_4), .bit7_write_en_5(bit7_write_en_5), .bit7_write_en_6(bit7_write_en_6), .bit7_write_en_7(bit7_write_en_7), .bit7_Cin_bits1(bit7_Cin_bits1)
+         );
+         
+ 
+ 
+ 
+            initial                                             
+               begin                                           
+                   $dumpfile("dump.vcd");                      
+                   $dumpvars(0, tb_SwBox_to_Clb_Connector); 
+                   
+                   E_output_logic = 5;
+                   #10;
+                   E_output_logic = 7;
+                   #10;
+                   E_output_logic = 11;
+                   #10;
+                   
+                   
+                   
+                   
+                   
+               end       
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ endmodule

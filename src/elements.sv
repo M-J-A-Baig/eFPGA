@@ -592,3 +592,398 @@ module mux4_16bit (I0,I1,I2,I3,S,O);
     //end
 
 endmodule
+
+
+
+
+// SwitchBox to clb connector
+module SwBox_to_Clb_Connector (
+                          E_output_logic, 
+                          
+                          Cin_8_to_16, Cin_16_to_24, Cin_24_to_32,
+                          
+                          bit0_a, bit0_b, bit0_c, bit0_d, bit0_e, bit0_f, bit0_Data_in, bit0_write_en_0, bit0_write_en_1, bit0_write_en_2, bit0_write_en_3, bit0_write_en_4, bit0_write_en_5, bit0_write_en_6, bit0_write_en_7, bit0_Cin_bits0, bit0_Cin_bits1,
+
+                          bit1_a, bit1_b, bit1_c, bit1_d, bit1_e, bit1_f, bit1_Data_in, bit1_write_en_0, bit1_write_en_1, bit1_write_en_2, bit1_write_en_3, bit1_write_en_4, bit1_write_en_5, bit1_write_en_6, bit1_write_en_7, bit1_Cin_bits1,
+                          
+                          bit2_a, bit2_b, bit2_c, bit2_d, bit2_e, bit2_f, bit2_Data_in, bit2_write_en_0, bit2_write_en_1, bit2_write_en_2, bit2_write_en_3, bit2_write_en_4, bit2_write_en_5, bit2_write_en_6, bit2_write_en_7,bit2_Cin_bits1,
+                          
+                          bit3_a, bit3_b, bit3_c, bit3_d, bit3_e, bit3_f, bit3_Data_in, bit3_write_en_0, bit3_write_en_1, bit3_write_en_2, bit3_write_en_3, bit3_write_en_4, bit3_write_en_5, bit3_write_en_6, bit3_write_en_7, bit3_Cin_bits1,
+                          
+                          bit4_a, bit4_b, bit4_c, bit4_d, bit4_e, bit4_f, bit4_Data_in, bit4_write_en_0, bit4_write_en_1, bit4_write_en_2, bit4_write_en_3, bit4_write_en_4, bit4_write_en_5, bit4_write_en_6, bit4_write_en_7, bit4_Cin_bits1,
+                          
+                          bit5_a, bit5_b, bit5_c, bit5_d, bit5_e, bit5_f, bit5_Data_in, bit5_write_en_0, bit5_write_en_1, bit5_write_en_2, bit5_write_en_3, bit5_write_en_4, bit5_write_en_5, bit5_write_en_6, bit5_write_en_7, bit5_Cin_bits1, 
+                          
+                          bit6_a, bit6_b, bit6_c, bit6_d, bit6_e, bit6_f, bit6_Data_in, bit6_write_en_0, bit6_write_en_1, bit6_write_en_2, bit6_write_en_3, bit6_write_en_4, bit6_write_en_5, bit6_write_en_6, bit6_write_en_7, bit6_Cin_bits1,
+                          
+                          bit7_a, bit7_b, bit7_c, bit7_d, bit7_e, bit7_f, bit7_Data_in, bit7_write_en_0, bit7_write_en_1, bit7_write_en_2, bit7_write_en_3, bit7_write_en_4, bit7_write_en_5, bit7_write_en_6, bit7_write_en_7, bit7_Cin_bits1                         
+                          );
+    
+    input logic  [139-1:0]    E_output_logic;
+    
+    
+    output logic Cin_8_to_16, Cin_16_to_24, Cin_24_to_32;
+
+    // bit 0
+    output logic bit0_a, bit0_b, bit0_c, bit0_d, bit0_e, bit0_f, bit0_Data_in;
+    output logic bit0_write_en_0, bit0_write_en_1, bit0_write_en_2, bit0_write_en_3, bit0_write_en_4, bit0_write_en_5, bit0_write_en_6, bit0_write_en_7;
+    output logic bit0_Cin_bits0, bit0_Cin_bits1;
+
+    // bit 1
+    output logic bit1_a, bit1_b, bit1_c, bit1_d, bit1_e, bit1_f, bit1_Data_in;
+    output logic bit1_write_en_0, bit1_write_en_1, bit1_write_en_2, bit1_write_en_3, bit1_write_en_4, bit1_write_en_5, bit1_write_en_6, bit1_write_en_7;
+    output logic  bit1_Cin_bits1;
+
+    // bit 2
+    output logic bit2_a, bit2_b, bit2_c, bit2_d, bit2_e, bit2_f, bit2_Data_in;
+    output logic bit2_write_en_0, bit2_write_en_1, bit2_write_en_2, bit2_write_en_3, bit2_write_en_4, bit2_write_en_5, bit2_write_en_6, bit2_write_en_7;
+    output logic  bit2_Cin_bits1;
+
+    // bit 3
+    output logic bit3_a, bit3_b, bit3_c, bit3_d, bit3_e, bit3_f, bit3_Data_in;
+    output logic bit3_write_en_0, bit3_write_en_1, bit3_write_en_2, bit3_write_en_3, bit3_write_en_4, bit3_write_en_5, bit3_write_en_6, bit3_write_en_7;
+    output logic  bit3_Cin_bits1;
+
+    // bit 4
+    output logic bit4_a, bit4_b, bit4_c, bit4_d, bit4_e, bit4_f, bit4_Data_in;
+    output logic bit4_write_en_0, bit4_write_en_1, bit4_write_en_2, bit4_write_en_3, bit4_write_en_4, bit4_write_en_5, bit4_write_en_6, bit4_write_en_7;
+    output logic  bit4_Cin_bits1;
+
+    // bit 5
+    output logic bit5_a, bit5_b, bit5_c, bit5_d, bit5_e, bit5_f, bit5_Data_in;
+    output logic bit5_write_en_0, bit5_write_en_1, bit5_write_en_2, bit5_write_en_3, bit5_write_en_4, bit5_write_en_5, bit5_write_en_6, bit5_write_en_7;
+    output logic  bit5_Cin_bits1;
+
+    // bit 6
+    output logic bit6_a, bit6_b, bit6_c, bit6_d, bit6_e, bit6_f, bit6_Data_in;
+    output logic bit6_write_en_0, bit6_write_en_1, bit6_write_en_2, bit6_write_en_3, bit6_write_en_4, bit6_write_en_5, bit6_write_en_6, bit6_write_en_7;
+    output logic  bit6_Cin_bits1;
+
+    // bit 7
+    output logic bit7_a, bit7_b, bit7_c, bit7_d, bit7_e, bit7_f, bit7_Data_in;
+    output logic bit7_write_en_0, bit7_write_en_1, bit7_write_en_2, bit7_write_en_3, bit7_write_en_4, bit7_write_en_5, bit7_write_en_6, bit7_write_en_7;
+    output logic  bit7_Cin_bits1;
+    
+    
+
+     always_comb
+        begin      
+         
+            bit0_a = E_output_logic[0] ;
+            bit0_b = E_output_logic[1] ;
+            bit0_c = E_output_logic[2] ;
+            bit0_d = E_output_logic[3] ;
+            bit0_e = E_output_logic[4] ;
+            bit0_f = E_output_logic[5] ;
+            bit0_Data_in = E_output_logic[6] ;
+            bit0_write_en_0 = E_output_logic[7] ;
+            bit0_write_en_1 = E_output_logic[8] ;
+            bit0_write_en_2 = E_output_logic[9] ;
+            bit0_write_en_3 = E_output_logic[10] ;
+            bit0_write_en_4 = E_output_logic[11] ;
+            bit0_write_en_5 = E_output_logic[12] ;
+            bit0_write_en_6 = E_output_logic[13] ;
+            bit0_write_en_7 = E_output_logic[14] ;
+            bit0_Cin_bits0 = E_output_logic[15] ;
+            bit0_Cin_bits1 = E_output_logic[16] ;
+            
+            bit1_a = E_output_logic[17] ;
+            bit1_b = E_output_logic[18] ;
+            bit1_c = E_output_logic[19] ;
+            bit1_d = E_output_logic[20] ;
+            bit1_e = E_output_logic[21] ;
+            bit1_f = E_output_logic[22] ;
+            bit1_Data_in = E_output_logic[23] ;
+            bit1_write_en_0 = E_output_logic[24] ;
+            bit1_write_en_1 = E_output_logic[25] ;
+            bit1_write_en_2 = E_output_logic[26] ;
+            bit1_write_en_3 = E_output_logic[27] ;
+            bit1_write_en_4 = E_output_logic[28] ;
+            bit1_write_en_5 = E_output_logic[29] ;
+            bit1_write_en_6 = E_output_logic[30] ;
+            bit1_write_en_7 = E_output_logic[31] ;
+            bit1_Cin_bits1 = E_output_logic[32] ;
+            
+            // bit 2
+            bit2_a = E_output_logic[34] ;
+            bit2_b = E_output_logic[35] ;
+            bit2_c = E_output_logic[36] ;
+            bit2_d = E_output_logic[37] ;
+            bit2_e = E_output_logic[38] ;
+            bit2_f = E_output_logic[39] ;
+            bit2_Data_in = E_output_logic[40] ;
+            bit2_write_en_0 = E_output_logic[41] ;
+            bit2_write_en_1 = E_output_logic[42] ;
+            bit2_write_en_2 = E_output_logic[43] ;
+            bit2_write_en_3 = E_output_logic[44] ;
+            bit2_write_en_4 = E_output_logic[45] ;
+            bit2_write_en_5 = E_output_logic[46] ;
+            bit2_write_en_6 = E_output_logic[47] ;
+            bit2_write_en_7 = E_output_logic[48] ;
+            bit2_Cin_bits1 = E_output_logic[49] ;
+            
+            // bit 3
+            bit3_a = E_output_logic[50] ;
+            bit3_b = E_output_logic[51] ;
+            bit3_c = E_output_logic[52] ;
+            bit3_d = E_output_logic[53] ;
+            bit3_e = E_output_logic[54] ;
+            bit3_f = E_output_logic[55] ;
+            bit3_Data_in = E_output_logic[56] ;
+            bit3_write_en_0 = E_output_logic[57] ;
+            bit3_write_en_1 = E_output_logic[58] ;
+            bit3_write_en_2 = E_output_logic[59] ;
+            bit3_write_en_3 = E_output_logic[60] ;
+            bit3_write_en_4 = E_output_logic[61] ;
+            bit3_write_en_5 = E_output_logic[62] ;
+            bit3_write_en_6 = E_output_logic[63] ;
+            bit3_write_en_7 = E_output_logic[64] ;
+            bit3_Cin_bits1 = E_output_logic[65] ;
+            
+            // bit 4
+            bit4_a = E_output_logic[66] ;
+            bit4_b = E_output_logic[67] ;
+            bit4_c = E_output_logic[68] ;
+            bit4_d = E_output_logic[69] ;
+            bit4_e = E_output_logic[70] ;
+            bit4_f = E_output_logic[71] ;
+            bit4_Data_in = E_output_logic[72] ;
+            bit4_write_en_0 = E_output_logic[73] ;
+            bit4_write_en_1 = E_output_logic[74] ;
+            bit4_write_en_2 = E_output_logic[75] ;
+            bit4_write_en_3 = E_output_logic[76] ;
+            bit4_write_en_4 = E_output_logic[77] ;
+            bit4_write_en_5 = E_output_logic[78] ;
+            bit4_write_en_6 = E_output_logic[79] ;
+            bit4_write_en_7 = E_output_logic[80] ;
+            bit4_Cin_bits1 = E_output_logic[81] ;
+            
+            // bit 5
+            bit5_a = E_output_logic[82] ;
+            bit5_b = E_output_logic[83] ;
+            bit5_c = E_output_logic[84] ;
+            bit5_d = E_output_logic[85] ;
+            bit5_e = E_output_logic[86] ;
+            bit5_f = E_output_logic[87] ;
+            bit5_Data_in = E_output_logic[88] ;
+            bit5_write_en_0 = E_output_logic[89] ;
+            bit5_write_en_1 = E_output_logic[90] ;
+            bit5_write_en_2 = E_output_logic[91] ;
+            bit5_write_en_3 = E_output_logic[92] ;
+            bit5_write_en_4 = E_output_logic[93] ;
+            bit5_write_en_5 = E_output_logic[94] ;
+            bit5_write_en_6 = E_output_logic[95] ;
+            bit5_write_en_7 = E_output_logic[96] ;
+            bit5_Cin_bits1 = E_output_logic[97] ;
+            
+            // bit 6
+            bit6_a = E_output_logic[98] ;
+            bit6_b = E_output_logic[99] ;
+            bit6_c = E_output_logic[100] ;
+            bit6_d = E_output_logic[101] ;
+            bit6_e = E_output_logic[102] ;
+            bit6_f = E_output_logic[103] ;
+            bit6_Data_in = E_output_logic[104] ;
+            bit6_write_en_0 = E_output_logic[105] ;
+            bit6_write_en_1 = E_output_logic[106] ;
+            bit6_write_en_2 = E_output_logic[107] ;
+            bit6_write_en_3 = E_output_logic[108] ;
+            bit6_write_en_4 = E_output_logic[109] ;
+            bit6_write_en_5 = E_output_logic[110] ;
+            bit6_write_en_6 = E_output_logic[111] ;
+            bit6_write_en_7 = E_output_logic[112] ;
+            bit6_Cin_bits1 = E_output_logic[113] ;
+            
+            // bit 7
+            bit7_a = E_output_logic[114] ;
+            bit7_b = E_output_logic[115] ;
+            bit7_c = E_output_logic[116] ;
+            bit7_d = E_output_logic[117] ;
+            bit7_e = E_output_logic[118] ;
+            bit7_f = E_output_logic[119] ;
+            bit7_Data_in = E_output_logic[120] ;
+            bit7_write_en_0 = E_output_logic[121] ;
+            bit7_write_en_1 = E_output_logic[122] ;
+            bit7_write_en_2 = E_output_logic[123] ;
+            bit7_write_en_3 = E_output_logic[124] ;
+            bit7_write_en_4 = E_output_logic[125] ;
+            bit7_write_en_5 = E_output_logic[126] ;
+            bit7_write_en_6 = E_output_logic[127] ;
+            bit7_write_en_7 = E_output_logic[128] ;
+            bit7_Cin_bits1 = E_output_logic[129] ;
+            
+            Cin_8_to_16 = E_output_logic[130] ;
+            Cin_16_to_24 = E_output_logic[131] ;
+            Cin_24_to_32 = E_output_logic[132] ;
+            
+        end
+    
+   
+    
+endmodule
+
+
+
+
+
+// SwitchBox clb connector
+module Clb_to_SwBox_Connector (
+                                  W_output_logic,
+                                  
+                                  bit0_out, bit0_Mem_out, bit0_O_6, bit0_O_5, bit0_Sum_0, bit0_Sum_1, bit0_Cout_lower, bit0_Sum_2, bit0_Sum_3, bit0_Cout_upper,
+                                  
+                                  bit1_O_6, bit1_O_5, bit1_Sum_0, bit1_Sum_1, bit1_Cout_lower, bit1_Sum_2, bit1_Sum_3, bit1_Cout_upper, bit1_out, bit1_Mem_out,
+                                  
+                                  bit2_O_6, bit2_O_5, bit2_Sum_0, bit2_Sum_1, bit2_Cout_lower, bit2_Sum_2, bit2_Sum_3, bit2_Cout_upper, bit2_out, bit2_Mem_out,
+                                  
+                                  bit3_O_6, bit3_O_5, bit3_Sum_0, bit3_Sum_1, bit3_Cout_lower, bit3_Sum_2, bit3_Sum_3, bit3_Cout_upper, bit3_out, bit3_Mem_out,
+                                  
+                                  bit4_O_6, bit4_O_5, bit4_Sum_0, bit4_Sum_1, bit4_Cout_lower, bit4_Sum_2, bit4_Sum_3, bit4_Cout_upper, bit4_out, bit4_Mem_out,
+                                  
+                                  bit5_O_6, bit5_O_5, bit5_Sum_0, bit5_Sum_1, bit5_Cout_lower, bit5_Sum_2, bit5_Sum_3, bit5_Cout_upper, bit5_out, bit5_Mem_out,
+                                  
+                                  bit6_O_6, bit6_O_5, bit6_Sum_0, bit6_Sum_1, bit6_Cout_lower, bit6_Sum_2, bit6_Sum_3, bit6_Cout_upper, bit6_out, bit6_Mem_out,
+                                  
+                                  bit7_O_6, bit7_O_5, bit7_Sum_0, bit7_Sum_1, bit7_Cout_lower, bit7_Sum_2, bit7_Sum_3, bit7_Cout_upper, bit7_out, bit7_Mem_out
+                                 
+                                  );
+            
+    output logic  [80-1:0]    W_output_logic;
+    
+    input logic bit0_out, bit0_Mem_out;
+    input logic bit0_O_6, bit0_O_5;
+    input logic bit0_Sum_0, bit0_Sum_1, bit0_Cout_lower, bit0_Sum_2, bit0_Sum_3, bit0_Cout_upper;
+
+    input logic bit1_O_6, bit1_O_5;
+    input logic bit1_Sum_0, bit1_Sum_1, bit1_Cout_lower, bit1_Sum_2, bit1_Sum_3, bit1_Cout_upper;
+    input logic bit1_out, bit1_Mem_out;
+    
+    input logic bit2_O_6, bit2_O_5;
+    input logic bit2_Sum_0, bit2_Sum_1, bit2_Cout_lower, bit2_Sum_2, bit2_Sum_3, bit2_Cout_upper;
+    input logic bit2_out, bit2_Mem_out;
+    
+    
+    input logic bit3_O_6, bit3_O_5;
+    input logic bit3_Sum_0, bit3_Sum_1, bit3_Cout_lower, bit3_Sum_2, bit3_Sum_3, bit3_Cout_upper;
+    input logic bit3_out, bit3_Mem_out;
+    
+    input logic bit4_O_6, bit4_O_5;
+    input logic bit4_Sum_0, bit4_Sum_1, bit4_Cout_lower, bit4_Sum_2, bit4_Sum_3, bit4_Cout_upper;
+    input logic bit4_out, bit4_Mem_out;
+
+    input logic bit5_O_6, bit5_O_5;
+    input logic bit5_Sum_0, bit5_Sum_1, bit5_Cout_lower, bit5_Sum_2, bit5_Sum_3, bit5_Cout_upper;
+    input logic bit5_out, bit5_Mem_out;
+
+    input logic bit6_O_6, bit6_O_5;
+    input logic bit6_Sum_0, bit6_Sum_1, bit6_Cout_lower, bit6_Sum_2, bit6_Sum_3, bit6_Cout_upper;
+    input logic bit6_out, bit6_Mem_out;
+    
+    input logic bit7_O_6, bit7_O_5;
+    input logic bit7_Sum_0, bit7_Sum_1, bit7_Cout_lower, bit7_Sum_2, bit7_Sum_3, bit7_Cout_upper;
+    input logic bit7_out, bit7_Mem_out;
+
+    
+    
+    always_comb
+        begin
+            // bit 0
+            W_output_logic[0] = bit0_out ;
+            W_output_logic[1] = bit0_Mem_out ;
+            W_output_logic[2] = bit0_O_6 ;
+            W_output_logic[3] = bit0_O_5 ;
+            W_output_logic[4] = bit0_Sum_0 ;
+            W_output_logic[5] = bit0_Sum_1 ;
+            W_output_logic[6] = bit0_Cout_lower ;
+            W_output_logic[7] = bit0_Sum_2 ;
+            W_output_logic[8] = bit0_Sum_3 ;
+            W_output_logic[9] = bit0_Cout_upper ;
+            
+            // bit 1
+            W_output_logic[10] = bit1_out ;
+            W_output_logic[11] = bit1_Mem_out ;
+            W_output_logic[12] = bit1_O_6 ;
+            W_output_logic[13] = bit1_O_5 ;
+            W_output_logic[14] = bit1_Sum_0 ;
+            W_output_logic[15] = bit1_Sum_1 ;
+            W_output_logic[16] = bit1_Cout_lower ;
+            W_output_logic[17] = bit1_Sum_2 ;
+            W_output_logic[18] = bit1_Sum_3 ;
+            W_output_logic[19] = bit1_Cout_upper ;
+            
+            // bit 2
+            W_output_logic[20] = bit2_out ;
+            W_output_logic[21] = bit2_Mem_out ;
+            W_output_logic[22] = bit2_O_6 ;
+            W_output_logic[23] = bit2_O_5 ;
+            W_output_logic[24] = bit2_Sum_0 ;
+            W_output_logic[25] = bit2_Sum_1 ;
+            W_output_logic[26] = bit2_Cout_lower ;
+            W_output_logic[27] = bit2_Sum_2 ;
+            W_output_logic[28] = bit2_Sum_3 ;
+            W_output_logic[29] = bit2_Cout_upper ;
+            
+            // bit 3
+            W_output_logic[30] = bit3_out ;
+            W_output_logic[31] = bit3_Mem_out ;
+            W_output_logic[32] = bit3_O_6 ;
+            W_output_logic[33] = bit3_O_5 ;
+            W_output_logic[34] = bit3_Sum_0 ;
+            W_output_logic[35] = bit3_Sum_1 ;
+            W_output_logic[36] = bit3_Cout_lower ;
+            W_output_logic[37] = bit3_Sum_2 ;
+            W_output_logic[38] = bit3_Sum_3 ;
+            W_output_logic[39] = bit3_Cout_upper ;
+            
+            // bit 4
+            W_output_logic[40] = bit4_out ;
+            W_output_logic[41] = bit4_Mem_out ;
+            W_output_logic[42] = bit4_O_6 ;
+            W_output_logic[43] = bit4_O_5 ;
+            W_output_logic[44] = bit4_Sum_0 ;
+            W_output_logic[45] = bit4_Sum_1 ;
+            W_output_logic[46] = bit4_Cout_lower ;
+            W_output_logic[47] = bit4_Sum_2 ;
+            W_output_logic[48] = bit4_Sum_3 ;
+            W_output_logic[49] = bit4_Cout_upper ;
+            
+            // bit 5
+            W_output_logic[50] = bit5_out ;
+            W_output_logic[51] = bit5_Mem_out ;
+            W_output_logic[52] = bit5_O_6 ;
+            W_output_logic[53] = bit5_O_5 ;
+            W_output_logic[54] = bit5_Sum_0 ;
+            W_output_logic[55] = bit5_Sum_1 ;
+            W_output_logic[56] = bit5_Cout_lower ;
+            W_output_logic[57] = bit5_Sum_2 ;
+            W_output_logic[58] = bit5_Sum_3 ;
+            W_output_logic[59] = bit5_Cout_upper ;
+            
+            // bit 6
+            W_output_logic[60] = bit6_out ;
+            W_output_logic[61] = bit6_Mem_out ;
+            W_output_logic[62] = bit6_O_6 ;
+            W_output_logic[63] = bit6_O_5 ;
+            W_output_logic[64] = bit6_Sum_0 ;
+            W_output_logic[65] = bit6_Sum_1 ;
+            W_output_logic[66] = bit6_Cout_lower ;
+            W_output_logic[67] = bit6_Sum_2 ;
+            W_output_logic[68] = bit6_Sum_3 ;
+            W_output_logic[69] = bit6_Cout_upper ;
+            
+            // bit 7
+            W_output_logic[70] = bit7_out ;
+            W_output_logic[71] = bit7_Mem_out ;
+            W_output_logic[72] = bit7_O_6 ;
+            W_output_logic[73] = bit7_O_5 ;
+            W_output_logic[74] = bit7_Sum_0 ;
+            W_output_logic[75] = bit7_Sum_1 ;
+            W_output_logic[76] = bit7_Cout_lower ;
+            W_output_logic[77] = bit7_Sum_2 ;
+            W_output_logic[78] = bit7_Sum_3 ;
+            W_output_logic[79] = bit7_Cout_upper ;
+        
+        end
+   
+    
+endmodule
