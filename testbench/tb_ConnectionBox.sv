@@ -687,6 +687,7 @@ module tb_app #(
     int t3_col[T3_N];
     int t3_line[T3_N];     // upper: W_input_logic index (= row); lower: E_output_logic index (= row - CLB_OUTPUT_CB_IN)
     int seed_dummy;
+    int t3_seed;           // $urandom needs a variable seed (Icarus rejects a constant)
     bit t3_fail = 1'b0;    // 1 if t3_pick found no free mux
 
     // Pick the T3_N routes of one set.
@@ -854,7 +855,8 @@ module tb_app #(
         end else begin
             $display("[%s] TEST 3: seed %0d, %0d sets, %0d route muxes per set, %0d random data vectors per set",
                      app_name, T3_SEED, T3_SETS, T3_N, T3_DATA);
-            seed_dummy = $urandom(T3_SEED);
+            t3_seed    = T3_SEED;
+            seed_dummy = $urandom(t3_seed);
 
             // the csv file: header now, the routes are appended per set
             $sformat(name_c, "%smux_test3_routes_%s.csv", out_dir, app_name);
