@@ -134,12 +134,12 @@ module DSP(clk, rst, cfg_flag, A, B, C, D, E, F, G, ALU_DSP_IN, ALU_DSP_Cin,
 
     //wires
     logic Out_AluDspCin_InPipeReg;
-    logic [1:0]Out_cfgALUCarrySel_InPipeReg;
+//    logic [1:0]Out_cfgALUCarrySel_InPipeReg;
     logic [2:0] Out_ALU_InPipeReg;
     logic [7:0] Out_A_InPipeReg, Out_B_InPipeReg, Out_C_InPipeReg, Out_D_InPipeReg, Out_E_InPipeReg, Out_F_InPipeReg;
     logic [15:0] Out_G_InPipeReg, Out_AluDspIn_InPipeReg;
     logic wire_PipeSelecetor_latch_ALUmode_wire_PipeSelecetor_latch_A, wire_PipeSelecetor_latch_B, wire_PipeSelecetor_latch_C, wire_PipeSelecetor_latch_D, wire_PipeSelecetor_latch_E, wire_PipeSelecetor_latch_F, wire_PipeSelecetor_latch_G, wire_PipeSelecetor_latch_ALU_DSP_IN, wire_PipeSelecetor_latch_ALU_DSP_Cin;
-    logic [1:0] wire_PipeSelecetor_ALUCarrySel;
+//    logic [1:0] wire_PipeSelecetor_ALUCarrySel;
     logic [2:0] wire_PipeSelecetor_ALUmode;
     logic [7:0] wire_PipeSelecetor_A, wire_PipeSelecetor_B, wire_PipeSelecetor_C, wire_PipeSelecetor_D, wire_PipeSelecetor_E, wire_PipeSelecetor_F;
     logic [15:0] wire_PipeSelecetor_G, wire_PipeSelecetor_ALU_DSP_IN;
@@ -157,23 +157,23 @@ module DSP(clk, rst, cfg_flag, A, B, C, D, E, F, G, ALU_DSP_IN, ALU_DSP_Cin,
     logic [15:0] Wire_PreMulti_PipeReg_Out_G, Wire_PreMulti_PipeReg_Out_ALU_DSP_IN;
     logic Wire_PreMulti_PipeReg_Out_ALU_DSP_Cin;
     logic [2:0] Wire_PreMulti_PipeReg_Out_alumode ;
-    logic [1:0] Wire_PreMulti_PipeReg_Out_ALUCarrySel ;
+//    logic [1:0] Wire_PreMulti_PipeReg_Out_ALUCarrySel ;
     logic [7:0] wire_PreMulPipeSelecetor_C, wire_PreMulPipeSelecetor_F;
     logic [8:0] wire_PreMulPipeSelecetor_Adder_upper, wire_PreMulPipeSelecetor_Adder_lower;
     logic [15:0] wire_PreMulPipeSelecetor_G, wire_PreMulPipeSelecetor_ALU_DSP_IN;
     logic wire_PreMulPipeSelecetor_ALU_DSP_Cin;
     logic [2:0] wire_PreMulPipeSelecetor_alumode; 
-    logic [1:0] wire_PreMulPipeSelecetor_ALUCarrySel; 
+//    logic [1:0] wire_PreMulPipeSelecetor_ALUCarrySel; 
     logic [15:0] Wire_multiplier_Out_upper, Wire_multiplier_Out_lower; 
     logic wire_postmultiplierSelector_latch_upper, wire_postmultiplierSelector_latch_lower, wire_postmultiplierSelector_latch_alumode, wire_postmultiplierSelector_latch_G, wire_postmultiplierSelector_latch_AluDspIn, wire_postmultiplierSelector_latch_AluDspCin;
     logic [15:0] wire_PostMulti_PipeReg_Out_Upper, wire_PostMulti_PipeReg_Out_lower, wire_PostMulti_PipeReg_Out_G, wire_PostMulti_PipeReg_Out_AluDspIn;
     logic wire_PostMulti_PipeReg_Out_AluDspCin;
     logic [2:0] wire_PostMulti_PipeReg_Out_alumode;
-    logic [1:0] wire_PostMulti_PipeReg_Out_ALUCarrySel;
+//    logic [1:0] wire_PostMulti_PipeReg_Out_ALUCarrySel;
     logic [15:0] wire_postMulti_PipeSelector_upper, wire_postMulti_PipeSelector_lower, wire_PostMulti_PipeSelector_G, wire_PostMulti_PipeSelector_ALU_DSP_IN;
     logic wire_PostMulti_PipeSelector_ALU_DSP_Cin;
     logic [2:0] wire_PostMulti_PipeSelector_alumode;
-    logic [1:0] wire_PostMulti_PipeSelector_ALUCarrySel;
+//    logic [1:0] wire_PostMulti_PipeSelector_ALUCarrySel;
     logic [1:0]cfg_ALU_operand_sel_latch_A, cfg_ALU_operand_sel_latch_B;
     logic [15:0] wire_alu_operand_A, wire_alu_operand_B;
     logic [15:0] Wire_ALU_out;
@@ -200,7 +200,11 @@ module DSP(clk, rst, cfg_flag, A, B, C, D, E, F, G, ALU_DSP_IN, ALU_DSP_Cin,
 //    DFF#(.WIDTH(16)) input_PipeReg_ALU_DSP_IN(.clk(clk), .WE(cfg_flag), .reset(rst), .d(ALU_DSP_IN), .q(Out_AluDspIn_InPipeReg));
 //    DFF input_PipeReg_ALU_DSP_Cin(.clk(clk), .WE(cfg_flag), .reset(rst), .d(ALU_DSP_Cin), .q(Out_AluDspCin_InPipeReg));
 
-    DFF_noWE#(.WIDTH(2))    input_PipeReg_alucarrysel   (.clk(clk), .reset(rst), .d(cfg_ALU_CarrySel), .q(Out_cfgALUCarrySel_InPipeReg));
+//    DFF_noWE#(.WIDTH(2))    input_PipeReg_alucarrysel   (.clk(clk), .reset(rst), .d(cfg_ALU_CarrySel), .q(Out_cfgALUCarrySel_InPipeReg));
+    
+    
+    
+    
     DFF_noWE#(.WIDTH(3))    input_PipeReg_alumode       (.clk(clk), .reset(rst), .d(ALU_mode),          .q(Out_ALU_InPipeReg));
     DFF_noWE#(.WIDTH(8))    input_PipeReg_A             (.clk(clk), .reset(rst), .d(A),                 .q(Out_A_InPipeReg));
     DFF_noWE#(.WIDTH(8))    input_PipeReg_B             (.clk(clk), .reset(rst), .d(B),                 .q(Out_B_InPipeReg));
@@ -225,7 +229,11 @@ module DSP(clk, rst, cfg_flag, A, B, C, D, E, F, G, ALU_DSP_IN, ALU_DSP_Cin,
     DLatch In_PipeSelecetor_latch_ALU_DSP_Cin( .d(cfg_preadder_pipeline_AluDspCin), .enable(cfg_flag),.q(wire_PipeSelecetor_latch_ALU_DSP_Cin) );
     
     //input pipeline mux select
-    mux2_Parameterizedbit#(.WIDTH(2))  In_PipeSelecetor_alucarrysel(.A(cfg_ALU_CarrySel),.B(Out_cfgALUCarrySel_InPipeReg),.S(wire_PipeSelecetor_latch_ALUmode),.O(wire_PipeSelecetor_ALUCarrySel));
+//    mux2_Parameterizedbit#(.WIDTH(2))  In_PipeSelecetor_alucarrysel(.A(cfg_ALU_CarrySel),.B(Out_cfgALUCarrySel_InPipeReg),.S(wire_PipeSelecetor_latch_ALUmode),.O(wire_PipeSelecetor_ALUCarrySel));
+    
+    
+    
+    
     mux2_3bit In_PipeSelecetor_ALUmode(.A(ALU_mode),.B(Out_ALU_InPipeReg),.S(wire_PipeSelecetor_latch_ALUmode),.O(wire_PipeSelecetor_ALUmode));
     mux2_8bit In_PipeSelecetor_A(.A(A),.B(Out_A_InPipeReg),.S(wire_PipeSelecetor_latch_A),.O(wire_PipeSelecetor_A));
     mux2_8bit In_PipeSelecetor_B(.A(B),.B(Out_B_InPipeReg),.S(wire_PipeSelecetor_latch_B),.O(wire_PipeSelecetor_B));
@@ -288,7 +296,11 @@ module DSP(clk, rst, cfg_flag, A, B, C, D, E, F, G, ALU_DSP_IN, ALU_DSP_Cin,
 //    DFF#(.WIDTH(16)) PreMulti_PipeReg_ALU_DSP_IN(.clk(clk), .WE(cfg_flag), .reset(rst),  .d(wire_PipeSelecetor_ALU_DSP_IN), .q(Wire_PreMulti_PipeReg_Out_ALU_DSP_IN));
 //    DFF PreMulti_PipeReg_ALU_DSP_Cin(.clk(clk), .WE(cfg_flag), .reset(rst), .d(wire_PipeSelecetor_ALU_DSP_Cin),.q(Wire_PreMulti_PipeReg_Out_ALU_DSP_Cin));
 
-    DFF_noWE#(.WIDTH(2)) PreMulti_PipeReg_alucarrysel(.clk(clk), .reset(rst),  .d(wire_PipeSelecetor_ALUCarrySel),       .q(Wire_PreMulti_PipeReg_Out_ALUCarrySel));
+//    DFF_noWE#(.WIDTH(2)) PreMulti_PipeReg_alucarrysel(.clk(clk), .reset(rst),  .d(wire_PipeSelecetor_ALUCarrySel),       .q(Wire_PreMulti_PipeReg_Out_ALUCarrySel));
+    
+    
+    
+    
     DFF_noWE#(.WIDTH(3)) PreMulti_PipeReg_Alumode    (.clk(clk), .reset(rst),  .d(wire_PipeSelecetor_ALUmode),       .q(Wire_PreMulti_PipeReg_Out_alumode));
     DFF_noWE#(.WIDTH(9)) PreMulti_PipeReg_Adder_upper(.clk(clk), .reset(rst),  .d({wire_Preadder_Cout_Upper,wire_Preadder_Out_Upper}),       .q(Wire_PreMulti_PipeReg_Out_AdderUpper));
     DFF_noWE#(.WIDTH(8)) PreMulti_PipeReg_C          (.clk(clk), .reset(rst),  .d(wire_PipeSelecetor_C),          .q(Wire_PreMulti_PipeReg_Out_C));
@@ -300,7 +312,13 @@ module DSP(clk, rst, cfg_flag, A, B, C, D, E, F, G, ALU_DSP_IN, ALU_DSP_Cin,
 
     
     //muxes
-    mux2_Parameterizedbit#(.WIDTH(2))  PreMulti_PipeSelector_alucarrysel(.A(wire_PipeSelecetor_ALUCarrySel),.B(Wire_PreMulti_PipeReg_Out_ALUCarrySel),.S(Wire_premultiplier_pipeline_Latch_alumode),.O(wire_PreMulPipeSelecetor_ALUCarrySel));
+//    mux2_Parameterizedbit#(.WIDTH(2))  PreMulti_PipeSelector_alucarrysel(.A(wire_PipeSelecetor_ALUCarrySel),.B(Wire_PreMulti_PipeReg_Out_ALUCarrySel),.S(Wire_premultiplier_pipeline_Latch_alumode),.O(wire_PreMulPipeSelecetor_ALUCarrySel));
+    
+    
+    
+    
+    
+    
     mux2_3bit PreMulti_PipeSelector_ALUmode  (.A(wire_PipeSelecetor_ALUmode),.B(Wire_PreMulti_PipeReg_Out_alumode),.S(Wire_premultiplier_pipeline_Latch_alumode),.O(wire_PreMulPipeSelecetor_alumode));
     mux2_9bit PreMulti_PipeSelector_Adder_upper  (.A({wire_Preadder_Cout_Upper,wire_Preadder_Out_Upper}),.B(Wire_PreMulti_PipeReg_Out_AdderUpper),.S(Wire_premultiplier_pipeline_Latch_Adder_upper),.O(wire_PreMulPipeSelecetor_Adder_upper));
     mux2_8bit PreMulti_PipeSelector_C            (.A(wire_PipeSelecetor_C),.B(Wire_PreMulti_PipeReg_Out_C),.S(Wire_premultiplier_pipeline_Latch_C),.O(wire_PreMulPipeSelecetor_C));
@@ -341,7 +359,11 @@ module DSP(clk, rst, cfg_flag, A, B, C, D, E, F, G, ALU_DSP_IN, ALU_DSP_Cin,
     DFF_noWE#(.WIDTH(16)) PostMulti_PipeReg_ALU_DSP_IN   (.clk(clk),  .reset(rst), .d(wire_PreMulPipeSelecetor_ALU_DSP_IN), .q(wire_PostMulti_PipeReg_Out_AluDspIn));
     DFF_noWE  PostMulti_PipeReg_ALU_DSP_Cin              (.clk(clk), .reset(rst), .d(wire_PreMulPipeSelecetor_ALU_DSP_Cin), .q(wire_PostMulti_PipeReg_Out_AluDspCin));
     DFF_noWE#(.WIDTH(3))  PostMulti_PipeReg_ALUmode      (.clk(clk), .reset(rst), .d(wire_PreMulPipeSelecetor_alumode), .q(wire_PostMulti_PipeReg_Out_alumode));
-    DFF_noWE#(.WIDTH(2))  PostMulti_PipeReg_alucarrysel  (.clk(clk), .reset(rst), .d(wire_PreMulPipeSelecetor_ALUCarrySel), .q(wire_PostMulti_PipeReg_Out_ALUCarrySel));
+    
+    
+    
+    
+//    DFF_noWE#(.WIDTH(2))  PostMulti_PipeReg_alucarrysel  (.clk(clk), .reset(rst), .d(wire_PreMulPipeSelecetor_ALUCarrySel), .q(wire_PostMulti_PipeReg_Out_ALUCarrySel));
     
     
     //Muxes
@@ -351,7 +373,11 @@ module DSP(clk, rst, cfg_flag, A, B, C, D, E, F, G, ALU_DSP_IN, ALU_DSP_Cin,
     mux2_16bit PostMulti_PipeSelector_ALU_DSP_IN   (.A(wire_PreMulPipeSelecetor_ALU_DSP_IN),.B(wire_PostMulti_PipeReg_Out_AluDspIn),.S(wire_postmultiplierSelector_latch_AluDspIn),.O(wire_PostMulti_PipeSelector_ALU_DSP_IN));
     mux_2 PostMulti_PipeSelector_ALU_DSP_Cin  (.I0(wire_PreMulPipeSelecetor_ALU_DSP_Cin),.I1(wire_PostMulti_PipeReg_Out_AluDspCin),.S(wire_postmultiplierSelector_latch_AluDspCin),.O(wire_PostMulti_PipeSelector_ALU_DSP_Cin));
     mux2_3bit PostMulti_PipeSelector_ALUmode  (.A(wire_PreMulPipeSelecetor_alumode),.B(wire_PostMulti_PipeReg_Out_alumode),.S(wire_postmultiplierSelector_latch_alumode),.O(wire_PostMulti_PipeSelector_alumode));
-    mux2_Parameterizedbit#(.WIDTH(2))  postMulti_PipeSelector_alucarrysel(.A(wire_PreMulPipeSelecetor_ALUCarrySel),.B(wire_PostMulti_PipeReg_Out_ALUCarrySel),.S(wire_postmultiplierSelector_latch_alumode),.O(wire_PostMulti_PipeSelector_ALUCarrySel));
+    
+    
+    
+    
+//    mux2_Parameterizedbit#(.WIDTH(2))  postMulti_PipeSelector_alucarrysel(.A(wire_PreMulPipeSelecetor_ALUCarrySel),.B(wire_PostMulti_PipeReg_Out_ALUCarrySel),.S(wire_postmultiplierSelector_latch_alumode),.O(wire_PostMulti_PipeSelector_ALUCarrySel));
 
     
     //adder output selection                                              cout,out                                                                                out
@@ -371,8 +397,9 @@ module DSP(clk, rst, cfg_flag, A, B, C, D, E, F, G, ALU_DSP_IN, ALU_DSP_Cin,
     
         
     //ALU instantiation
-    ALU DSP_ALU (.ALU_mode(wire_PostMulti_PipeSelector_alumode), .cfg_flag(cfg_flag), .A(wire_alu_operand_A), .B(wire_alu_operand_B), .cfg_ALU_CarrySel(wire_PostMulti_PipeSelector_ALUCarrySel), .ALU_Carry_IN(wire_PostMulti_PipeSelector_ALU_DSP_Cin), .Out(Wire_ALU_out), .CarryOut(Wire_ALU_Cout), .ZeroFlag(Wire_ALU_ZeroFlag));
-    
+//    ALU DSP_ALU (.ALU_mode(wire_PostMulti_PipeSelector_alumode), .cfg_flag(cfg_flag), .A(wire_alu_operand_A), .B(wire_alu_operand_B), .cfg_ALU_CarrySel(wire_PostMulti_PipeSelector_ALUCarrySel), .ALU_Carry_IN(wire_PostMulti_PipeSelector_ALU_DSP_Cin), .Out(Wire_ALU_out), .CarryOut(Wire_ALU_Cout), .ZeroFlag(Wire_ALU_ZeroFlag));
+    ALU DSP_ALU (.ALU_mode(wire_PostMulti_PipeSelector_alumode), .cfg_flag(cfg_flag), .A(wire_alu_operand_A), .B(wire_alu_operand_B), .cfg_ALU_CarrySel(cfg_ALU_CarrySel), .ALU_Carry_IN(wire_PostMulti_PipeSelector_ALU_DSP_Cin), .Out(Wire_ALU_out), .CarryOut(Wire_ALU_Cout), .ZeroFlag(Wire_ALU_ZeroFlag));
+
     
     
     

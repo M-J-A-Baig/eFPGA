@@ -220,8 +220,8 @@ endmodule
 
 
 
-// complete clb
-module clb (clk, cfg_flag, cfg_Cin_8_to_16, cfg_Cin_16_to_24, cfg_Cin_24_to_32, Cin_8_to_16, Cin_16_to_24, Cin_24_to_32, reset,
+// complete clb 
+module clb (clk, cfg_flag, cfg_Cin_8_to_16, cfg_Cin_16_to_24, cfg_Cin_24_to_32, Cin_8_to_16, Cin_16_to_24, Cin_24_to_32, reset, cfg_Cin_RoutedVsDirect, Cin_directpath,                                 //routed (down one)
     bit0_a, bit0_b, bit0_c, bit0_d, bit0_e, bit0_f, bit0_Data_in, bit0_write_en_0, bit0_write_en_1, bit0_write_en_2, bit0_write_en_3, bit0_write_en_4, bit0_write_en_5, bit0_write_en_6, bit0_write_en_7, bit0_Cin_bits0, bit0_Cin_bits1, bit0_cfg_Carry_select_Int_0, bit0_cfg_Carry_select_Int_1, bit0_O_6, bit0_O_5, bit0_Sum_0, bit0_Sum_1, bit0_Cout_lower, bit0_Sum_2, bit0_Sum_3, bit0_Cout_upper, bit0_cfg_sel_clb_out, bit0_cfg_sel_Dff_out, bit0_out, bit0_Mem_out,
     bit1_a, bit1_b, bit1_c, bit1_d, bit1_e, bit1_f, bit1_Data_in, bit1_write_en_0, bit1_write_en_1, bit1_write_en_2, bit1_write_en_3, bit1_write_en_4, bit1_write_en_5, bit1_write_en_6, bit1_write_en_7,                 bit1_Cin_bits1, bit1_cfg_Carry_select_Int_0, bit1_cfg_Carry_select_Int_1, bit1_O_6, bit1_O_5, bit1_Sum_0, bit1_Sum_1, bit1_Cout_lower, bit1_Sum_2, bit1_Sum_3, bit1_Cout_upper, bit1_cfg_sel_clb_out, bit1_cfg_sel_Dff_out, bit1_out, bit1_Mem_out,
     bit2_a, bit2_b, bit2_c, bit2_d, bit2_e, bit2_f, bit2_Data_in, bit2_write_en_0, bit2_write_en_1, bit2_write_en_2, bit2_write_en_3, bit2_write_en_4, bit2_write_en_5, bit2_write_en_6, bit2_write_en_7,                 bit2_Cin_bits1, bit2_cfg_Carry_select_Int_0, bit2_cfg_Carry_select_Int_1, bit2_O_6, bit2_O_5, bit2_Sum_0, bit2_Sum_1, bit2_Cout_lower, bit2_Sum_2, bit2_Sum_3, bit2_Cout_upper, bit2_cfg_sel_clb_out, bit2_cfg_sel_Dff_out, bit2_out, bit2_Mem_out,
@@ -234,7 +234,7 @@ module clb (clk, cfg_flag, cfg_Cin_8_to_16, cfg_Cin_16_to_24, cfg_Cin_24_to_32, 
 
 
     
-    input logic clk, cfg_flag, reset, Cin_8_to_16, Cin_16_to_24, Cin_24_to_32;
+    input logic clk, cfg_flag, reset, Cin_8_to_16, Cin_16_to_24, Cin_24_to_32, cfg_Cin_RoutedVsDirect, Cin_directpath;
     input logic [1:0]cfg_Cin_8_to_16, cfg_Cin_16_to_24, cfg_Cin_24_to_32;
 
     // bit 0
@@ -338,9 +338,10 @@ module clb (clk, cfg_flag, cfg_Cin_8_to_16, cfg_Cin_16_to_24, cfg_Cin_24_to_32, 
     
     
     //wires
-    logic wire_Carry_bit0_out, wire_Carry_bit1_out, wire_Carry_bit2_out, wire_Carry_bit3_out, wire_Carry_bit4_out, wire_Carry_bit5_out, wire_Carry_bit6_out, wire_Carry_bit7_out;
+    logic wire_Carry_bit0_out, wire_Carry_bit1_out, wire_Carry_bit2_out, wire_Carry_bit3_out, wire_Carry_bit4_out, wire_Carry_bit5_out, wire_Carry_bit6_out, wire_Carry_bit7_out, wire_clb_Cin_sel;
     logic [1:0] Wire_8to16_Cin_sel_latch, Wire_16to24_Cin_sel_latch, Wire_24to32_Cin_sel_latch;
-    logic Wire_8to16_Cin_selected, Wire_16to24_Cin_selected, Wire_24to32_Cin_selected;
+    logic wire_clb_Cin_sel_latch;
+    logic Wire_8to16_Cin_selected, Wire_16to24_Cin_selected, Wire_24to32_Cin_selected, Wire_clb_Cin_sel_selected;
      
 
     
@@ -349,18 +350,22 @@ module clb (clk, cfg_flag, cfg_Cin_8_to_16, cfg_Cin_16_to_24, cfg_Cin_24_to_32, 
     DLatch #(.WIDTH(2)) Cin8to16_selMux_latch ( .d(cfg_Cin_8_to_16),  .enable(cfg_flag), .q(Wire_8to16_Cin_sel_latch) );
     DLatch #(.WIDTH(2)) Cin16to24_selMux_latch( .d(cfg_Cin_16_to_24), .enable(cfg_flag), .q(Wire_16to24_Cin_sel_latch) );
     DLatch #(.WIDTH(2)) Cin24to32_selMux_latch( .d(cfg_Cin_24_to_32), .enable(cfg_flag), .q(Wire_24to32_Cin_sel_latch) );
+    DLatch #(.WIDTH(1)) CLB_Cin_selMux_latch( .d(cfg_Cin_RoutedVsDirect), .enable(cfg_flag), .q(wire_clb_Cin_sel_latch) );
     
     //Cin Muxes    
     mux_4 Cin_sel_8to16(.I0(wire_Carry_bit1_out),.I1(Cin_8_to_16),.I2(1'b1),.I3(1'b1),.S(Wire_8to16_Cin_sel_latch),.O(Wire_8to16_Cin_selected));
     mux_4 Cin_sel_16to24(.I0(wire_Carry_bit3_out),.I1(Cin_16_to_24),.I2(1'b1),.I3(1'b1),.S(Wire_16to24_Cin_sel_latch),.O(Wire_16to24_Cin_selected));
     mux_4 Cin_sel_24to32(.I0(wire_Carry_bit5_out),.I1(Cin_24_to_32),.I2(1'b1),.I3(1'b1),.S(Wire_24to32_Cin_sel_latch),.O(Wire_24to32_Cin_selected));
     
+   mux_2 Cin_sel_DirctvsRouted(.I0(bit0_Cin_bits0),.I1(Cin_directpath),.S(wire_clb_Cin_sel_latch),.O(Wire_clb_Cin_sel_selected));
+
+    
     
     
     
     clb_1_bit Bit_0(.clk(clk), .cfg_flag(cfg_flag), .a(bit0_a), .b(bit0_b), .c(bit0_c), .d(bit0_d), .e(bit0_e), .f(bit0_f), .Data_in(bit0_Data_in), 
                     .write_en_0(bit0_write_en_0), .write_en_1(bit0_write_en_1), .write_en_2(bit0_write_en_2), .write_en_3(bit0_write_en_3), .write_en_4(bit0_write_en_4), .write_en_5(bit0_write_en_5), .write_en_6(bit0_write_en_6), .write_en_7(bit0_write_en_7), 
-                    .Cin_bits0(bit0_Cin_bits0), .Cin_bits1(bit0_Cin_bits1), .cfg_Carry_select_Int_0(bit0_cfg_Carry_select_Int_0), .cfg_Carry_select_Int_1(bit0_cfg_Carry_select_Int_1), 
+                    .Cin_bits0(Wire_clb_Cin_sel_selected), .Cin_bits1(bit0_Cin_bits1), .cfg_Carry_select_Int_0(bit0_cfg_Carry_select_Int_0), .cfg_Carry_select_Int_1(bit0_cfg_Carry_select_Int_1), 
                     .O_6(bit0_O_6), .O_5(bit0_O_5), .Sum_0(bit0_Sum_0), .Sum_1(bit0_Sum_1), .Cout_lower(bit0_Cout_lower), .Sum_2(bit0_Sum_2), .Sum_3(bit0_Sum_3), .Cout_upper(wire_Carry_bit0_out), 
                     .cfg_sel_clb_out(bit0_cfg_sel_clb_out), .cfg_sel_Dff_out(bit0_cfg_sel_Dff_out), .dff_reset(reset), .out(bit0_out), .Mem_out(bit0_Mem_out));
     

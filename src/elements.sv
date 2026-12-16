@@ -597,7 +597,7 @@ endmodule
 
 
 // SwitchBox to clb connector
-module SwBox_to_Clb_Connector (
+module CBox_to_Clb_Connector (
                           E_output_logic, 
                           
                           Cin_8_to_16, Cin_16_to_24, Cin_24_to_32,
@@ -619,7 +619,7 @@ module SwBox_to_Clb_Connector (
                           bit7_a, bit7_b, bit7_c, bit7_d, bit7_e, bit7_f, bit7_Data_in, bit7_write_en_0, bit7_write_en_1, bit7_write_en_2, bit7_write_en_3, bit7_write_en_4, bit7_write_en_5, bit7_write_en_6, bit7_write_en_7, bit7_Cin_bits1                         
                           );
     
-    input logic  [139-1:0]    E_output_logic;
+    input logic  [132-1:0]    E_output_logic;
     
     
     output logic Cin_8_to_16, Cin_16_to_24, Cin_24_to_32;
@@ -668,7 +668,7 @@ module SwBox_to_Clb_Connector (
 
      always_comb
         begin      
-         
+           
             bit0_a = E_output_logic[0] ;
             bit0_b = E_output_logic[1] ;
             bit0_c = E_output_logic[2] ;
@@ -686,7 +686,6 @@ module SwBox_to_Clb_Connector (
             bit0_write_en_7 = E_output_logic[14] ;
             bit0_Cin_bits0 = E_output_logic[15] ;
             bit0_Cin_bits1 = E_output_logic[16] ;
-            
             bit1_a = E_output_logic[17] ;
             bit1_b = E_output_logic[18] ;
             bit1_c = E_output_logic[19] ;
@@ -703,118 +702,111 @@ module SwBox_to_Clb_Connector (
             bit1_write_en_6 = E_output_logic[30] ;
             bit1_write_en_7 = E_output_logic[31] ;
             bit1_Cin_bits1 = E_output_logic[32] ;
-            
             // bit 2
-            bit2_a = E_output_logic[34] ;
-            bit2_b = E_output_logic[35] ;
-            bit2_c = E_output_logic[36] ;
-            bit2_d = E_output_logic[37] ;
-            bit2_e = E_output_logic[38] ;
-            bit2_f = E_output_logic[39] ;
-            bit2_Data_in = E_output_logic[40] ;
-            bit2_write_en_0 = E_output_logic[41] ;
-            bit2_write_en_1 = E_output_logic[42] ;
-            bit2_write_en_2 = E_output_logic[43] ;
-            bit2_write_en_3 = E_output_logic[44] ;
-            bit2_write_en_4 = E_output_logic[45] ;
-            bit2_write_en_5 = E_output_logic[46] ;
-            bit2_write_en_6 = E_output_logic[47] ;
-            bit2_write_en_7 = E_output_logic[48] ;
-            bit2_Cin_bits1 = E_output_logic[49] ;
-            
+            bit2_a = E_output_logic[33] ;
+            bit2_b = E_output_logic[34] ;
+            bit2_c = E_output_logic[35] ;
+            bit2_d = E_output_logic[36] ;
+            bit2_e = E_output_logic[37] ;
+            bit2_f = E_output_logic[38] ;
+            bit2_Data_in = E_output_logic[39] ;
+            bit2_write_en_0 = E_output_logic[40] ;
+            bit2_write_en_1 = E_output_logic[41] ;
+            bit2_write_en_2 = E_output_logic[42] ;
+            bit2_write_en_3 = E_output_logic[43] ;
+            bit2_write_en_4 = E_output_logic[44] ;
+            bit2_write_en_5 = E_output_logic[45] ;
+            bit2_write_en_6 = E_output_logic[46] ;
+            bit2_write_en_7 = E_output_logic[47] ;
+            bit2_Cin_bits1 = E_output_logic[48] ;
             // bit 3
-            bit3_a = E_output_logic[50] ;
-            bit3_b = E_output_logic[51] ;
-            bit3_c = E_output_logic[52] ;
-            bit3_d = E_output_logic[53] ;
-            bit3_e = E_output_logic[54] ;
-            bit3_f = E_output_logic[55] ;
-            bit3_Data_in = E_output_logic[56] ;
-            bit3_write_en_0 = E_output_logic[57] ;
-            bit3_write_en_1 = E_output_logic[58] ;
-            bit3_write_en_2 = E_output_logic[59] ;
-            bit3_write_en_3 = E_output_logic[60] ;
-            bit3_write_en_4 = E_output_logic[61] ;
-            bit3_write_en_5 = E_output_logic[62] ;
-            bit3_write_en_6 = E_output_logic[63] ;
-            bit3_write_en_7 = E_output_logic[64] ;
-            bit3_Cin_bits1 = E_output_logic[65] ;
-            
+            bit3_a = E_output_logic[49] ;
+            bit3_b = E_output_logic[50] ;
+            bit3_c = E_output_logic[51] ;
+            bit3_d = E_output_logic[52] ;
+            bit3_e = E_output_logic[53] ;
+            bit3_f = E_output_logic[54] ;
+            bit3_Data_in = E_output_logic[55] ;
+            bit3_write_en_0 = E_output_logic[56] ;
+            bit3_write_en_1 = E_output_logic[57] ;
+            bit3_write_en_2 = E_output_logic[58] ;
+            bit3_write_en_3 = E_output_logic[59] ;
+            bit3_write_en_4 = E_output_logic[60] ;
+            bit3_write_en_5 = E_output_logic[61] ;
+            bit3_write_en_6 = E_output_logic[62] ;
+            bit3_write_en_7 = E_output_logic[63] ;
+            bit3_Cin_bits1 = E_output_logic[64] ;
             // bit 4
-            bit4_a = E_output_logic[66] ;
-            bit4_b = E_output_logic[67] ;
-            bit4_c = E_output_logic[68] ;
-            bit4_d = E_output_logic[69] ;
-            bit4_e = E_output_logic[70] ;
-            bit4_f = E_output_logic[71] ;
-            bit4_Data_in = E_output_logic[72] ;
-            bit4_write_en_0 = E_output_logic[73] ;
-            bit4_write_en_1 = E_output_logic[74] ;
-            bit4_write_en_2 = E_output_logic[75] ;
-            bit4_write_en_3 = E_output_logic[76] ;
-            bit4_write_en_4 = E_output_logic[77] ;
-            bit4_write_en_5 = E_output_logic[78] ;
-            bit4_write_en_6 = E_output_logic[79] ;
-            bit4_write_en_7 = E_output_logic[80] ;
-            bit4_Cin_bits1 = E_output_logic[81] ;
-            
+            bit4_a = E_output_logic[65] ;
+            bit4_b = E_output_logic[66] ;
+            bit4_c = E_output_logic[67] ;
+            bit4_d = E_output_logic[68] ;
+            bit4_e = E_output_logic[69] ;
+            bit4_f = E_output_logic[70] ;
+            bit4_Data_in = E_output_logic[71] ;
+            bit4_write_en_0 = E_output_logic[72] ;
+            bit4_write_en_1 = E_output_logic[73] ;
+            bit4_write_en_2 = E_output_logic[74] ;
+            bit4_write_en_3 = E_output_logic[75] ;
+            bit4_write_en_4 = E_output_logic[76] ;
+            bit4_write_en_5 = E_output_logic[77] ;
+            bit4_write_en_6 = E_output_logic[78] ;
+            bit4_write_en_7 = E_output_logic[79] ;
+            bit4_Cin_bits1 = E_output_logic[80] ;
             // bit 5
-            bit5_a = E_output_logic[82] ;
-            bit5_b = E_output_logic[83] ;
-            bit5_c = E_output_logic[84] ;
-            bit5_d = E_output_logic[85] ;
-            bit5_e = E_output_logic[86] ;
-            bit5_f = E_output_logic[87] ;
-            bit5_Data_in = E_output_logic[88] ;
-            bit5_write_en_0 = E_output_logic[89] ;
-            bit5_write_en_1 = E_output_logic[90] ;
-            bit5_write_en_2 = E_output_logic[91] ;
-            bit5_write_en_3 = E_output_logic[92] ;
-            bit5_write_en_4 = E_output_logic[93] ;
-            bit5_write_en_5 = E_output_logic[94] ;
-            bit5_write_en_6 = E_output_logic[95] ;
-            bit5_write_en_7 = E_output_logic[96] ;
-            bit5_Cin_bits1 = E_output_logic[97] ;
-            
+            bit5_a = E_output_logic[81] ;
+            bit5_b = E_output_logic[82] ;
+            bit5_c = E_output_logic[83] ;
+            bit5_d = E_output_logic[84] ;
+            bit5_e = E_output_logic[85] ;
+            bit5_f = E_output_logic[86] ;
+            bit5_Data_in = E_output_logic[87] ;
+            bit5_write_en_0 = E_output_logic[88] ;
+            bit5_write_en_1 = E_output_logic[89] ;
+            bit5_write_en_2 = E_output_logic[90] ;
+            bit5_write_en_3 = E_output_logic[91] ;
+            bit5_write_en_4 = E_output_logic[92] ;
+            bit5_write_en_5 = E_output_logic[93] ;
+            bit5_write_en_6 = E_output_logic[94] ;
+            bit5_write_en_7 = E_output_logic[95] ;
+            bit5_Cin_bits1 = E_output_logic[96] ;
             // bit 6
-            bit6_a = E_output_logic[98] ;
-            bit6_b = E_output_logic[99] ;
-            bit6_c = E_output_logic[100] ;
-            bit6_d = E_output_logic[101] ;
-            bit6_e = E_output_logic[102] ;
-            bit6_f = E_output_logic[103] ;
-            bit6_Data_in = E_output_logic[104] ;
-            bit6_write_en_0 = E_output_logic[105] ;
-            bit6_write_en_1 = E_output_logic[106] ;
-            bit6_write_en_2 = E_output_logic[107] ;
-            bit6_write_en_3 = E_output_logic[108] ;
-            bit6_write_en_4 = E_output_logic[109] ;
-            bit6_write_en_5 = E_output_logic[110] ;
-            bit6_write_en_6 = E_output_logic[111] ;
-            bit6_write_en_7 = E_output_logic[112] ;
-            bit6_Cin_bits1 = E_output_logic[113] ;
-            
+            bit6_a = E_output_logic[97] ;
+            bit6_b = E_output_logic[98] ;
+            bit6_c = E_output_logic[99] ;
+            bit6_d = E_output_logic[100] ;
+            bit6_e = E_output_logic[101] ;
+            bit6_f = E_output_logic[102] ;
+            bit6_Data_in = E_output_logic[103] ;
+            bit6_write_en_0 = E_output_logic[104] ;
+            bit6_write_en_1 = E_output_logic[105] ;
+            bit6_write_en_2 = E_output_logic[106] ;
+            bit6_write_en_3 = E_output_logic[107] ;
+            bit6_write_en_4 = E_output_logic[108] ;
+            bit6_write_en_5 = E_output_logic[109] ;
+            bit6_write_en_6 = E_output_logic[110] ;
+            bit6_write_en_7 = E_output_logic[111] ;
+            bit6_Cin_bits1 = E_output_logic[112] ;
             // bit 7
-            bit7_a = E_output_logic[114] ;
-            bit7_b = E_output_logic[115] ;
-            bit7_c = E_output_logic[116] ;
-            bit7_d = E_output_logic[117] ;
-            bit7_e = E_output_logic[118] ;
-            bit7_f = E_output_logic[119] ;
-            bit7_Data_in = E_output_logic[120] ;
-            bit7_write_en_0 = E_output_logic[121] ;
-            bit7_write_en_1 = E_output_logic[122] ;
-            bit7_write_en_2 = E_output_logic[123] ;
-            bit7_write_en_3 = E_output_logic[124] ;
-            bit7_write_en_4 = E_output_logic[125] ;
-            bit7_write_en_5 = E_output_logic[126] ;
-            bit7_write_en_6 = E_output_logic[127] ;
-            bit7_write_en_7 = E_output_logic[128] ;
-            bit7_Cin_bits1 = E_output_logic[129] ;
-            
-            Cin_8_to_16 = E_output_logic[130] ;
-            Cin_16_to_24 = E_output_logic[131] ;
-            Cin_24_to_32 = E_output_logic[132] ;
+            bit7_a = E_output_logic[113] ;
+            bit7_b = E_output_logic[114] ;
+            bit7_c = E_output_logic[115] ;
+            bit7_d = E_output_logic[116] ;
+            bit7_e = E_output_logic[117] ;
+            bit7_f = E_output_logic[118] ;
+            bit7_Data_in = E_output_logic[119] ;
+            bit7_write_en_0 = E_output_logic[120] ;
+            bit7_write_en_1 = E_output_logic[121] ;
+            bit7_write_en_2 = E_output_logic[122] ;
+            bit7_write_en_3 = E_output_logic[123] ;
+            bit7_write_en_4 = E_output_logic[124] ;
+            bit7_write_en_5 = E_output_logic[125] ;
+            bit7_write_en_6 = E_output_logic[126] ;
+            bit7_write_en_7 = E_output_logic[127] ;
+            bit7_Cin_bits1 = E_output_logic[128] ;
+            Cin_8_to_16 = E_output_logic[129] ;
+            Cin_16_to_24 = E_output_logic[130] ;
+            Cin_24_to_32 = E_output_logic[131] ;
             
         end
     
@@ -827,7 +819,7 @@ endmodule
 
 
 // SwitchBox clb connector
-module Clb_to_SwBox_Connector (
+module Clb_to_CBox_Connector (
                                   W_output_logic,
                                   
                                   bit0_out, bit0_Mem_out, bit0_O_6, bit0_O_5, bit0_Sum_0, bit0_Sum_1, bit0_Cout_lower, bit0_Sum_2, bit0_Sum_3, bit0_Cout_upper,
@@ -982,8 +974,59 @@ module Clb_to_SwBox_Connector (
             W_output_logic[77] = bit7_Sum_2 ;
             W_output_logic[78] = bit7_Sum_3 ;
             W_output_logic[79] = bit7_Cout_upper ;
-        
+
         end
-   
-    
+
+
+endmodule
+
+
+
+
+// SwitchBox to dsp connector
+//   67 routed DSP inputs, taken from the connection box lower lines (E_output_logic).
+//   Not routed (stay out of this connector): clk, rst, cfg_flag, every cfg_* input, ALU_DSP_IN and ALU_DSP_Cin.
+//   E_output_logic[7:0]=A  [15:8]=B  [23:16]=C  [31:24]=D  [39:32]=E  [47:40]=F  [63:48]=G  [66:64]=ALU_mode
+module CBox_to_Dsp_Connector ( E_output_logic, A, B, C, D, E, F, G, ALU_mode );
+
+    input  logic [67-1:0] E_output_logic;
+    output logic [7:0]  A, B, C, D, E, F;
+    output logic [15:0] G;
+    output logic [2:0]  ALU_mode;
+
+    always_comb
+        begin
+            A        = E_output_logic[7:0] ;
+            B        = E_output_logic[15:8] ;
+            C        = E_output_logic[23:16] ;
+            D        = E_output_logic[31:24] ;
+            E        = E_output_logic[39:32] ;
+            F        = E_output_logic[47:40] ;
+            G        = E_output_logic[63:48] ;
+            ALU_mode = E_output_logic[66:64] ;
+        end
+
+endmodule
+
+
+
+
+// dsp to SwitchBox connector
+//   50 DSP outputs, put on the connection box upper lines (W_output_logic), in DSP port order:
+//   W_output_logic[15:0]=ALU_DSP_Out  [16]=ALU_DSP_Cout  [32:17]=Out1  [48:33]=Out2  [49]=ZeroFlag
+module Dsp_to_CBox_Connector ( W_output_logic, ALU_DSP_Out, ALU_DSP_Cout, Out1, Out2, ZeroFlag );
+
+    output logic [50-1:0] W_output_logic;
+    input  logic [15:0] ALU_DSP_Out, Out1, Out2;
+    input  logic        ALU_DSP_Cout, ZeroFlag;
+
+    always_comb
+        begin
+            W_output_logic[15:0]  = ALU_DSP_Out ;
+            W_output_logic[16]    = ALU_DSP_Cout ;
+            W_output_logic[32:17] = Out1 ;
+            W_output_logic[48:33] = Out2 ;
+            W_output_logic[49]    = ZeroFlag ;
+        end
+
 endmodule

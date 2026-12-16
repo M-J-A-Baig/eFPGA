@@ -974,7 +974,7 @@ endmodule
  
  
  
- module tb_Clb_to_SwBox_Connector;
+ module tb_Clb_to_CBox_Connector;
  
     logic [80-1:0]  W_output_logic;
     logic bit0_out, bit0_Mem_out, bit0_O_6, bit0_O_5, bit0_Sum_0, bit0_Sum_1, bit0_Cout_lower, bit0_Sum_2, bit0_Sum_3, bit0_Cout_upper,bit1_O_6, bit1_O_5, bit1_Sum_0, bit1_Sum_1, bit1_Cout_lower, bit1_Sum_2, bit1_Sum_3, bit1_Cout_upper, bit1_out, bit1_Mem_out,
@@ -982,7 +982,7 @@ endmodule
                                   bit4_O_6, bit4_O_5, bit4_Sum_0, bit4_Sum_1, bit4_Cout_lower, bit4_Sum_2, bit4_Sum_3, bit4_Cout_upper, bit4_out, bit4_Mem_out,bit5_O_6, bit5_O_5, bit5_Sum_0, bit5_Sum_1, bit5_Cout_lower, bit5_Sum_2, bit5_Sum_3, bit5_Cout_upper, bit5_out, bit5_Mem_out,
                                   bit6_O_6, bit6_O_5, bit6_Sum_0, bit6_Sum_1, bit6_Cout_lower, bit6_Sum_2, bit6_Sum_3, bit6_Cout_upper, bit6_out, bit6_Mem_out,bit7_O_6, bit7_O_5, bit7_Sum_0, bit7_Sum_1, bit7_Cout_lower, bit7_Sum_2, bit7_Sum_3, bit7_Cout_upper, bit7_out, bit7_Mem_out;
              
-        Clb_to_SwBox_Connector DUT (.W_output_logic(W_output_logic),
+        Clb_to_CBox_Connector DUT (.W_output_logic(W_output_logic),
                                     .bit0_out(bit0_out), .bit0_Mem_out(bit0_Mem_out), .bit0_O_6(bit0_O_6), .bit0_O_5(bit0_O_5), .bit0_Sum_0(bit0_Sum_0), .bit0_Sum_1(bit0_Sum_1), .bit0_Cout_lower(bit0_Cout_lower), .bit0_Sum_2(bit0_Sum_2), .bit0_Sum_3(bit0_Sum_3), .bit0_Cout_upper(bit0_Cout_upper),
                                     .bit1_O_6(bit1_O_6), .bit1_O_5(bit1_O_5), .bit1_Sum_0(bit1_Sum_0), .bit1_Sum_1(bit1_Sum_1), .bit1_Cout_lower(bit1_Cout_lower), .bit1_Sum_2(bit1_Sum_2), .bit1_Sum_3(bit1_Sum_3), .bit1_Cout_upper(bit1_Cout_upper), .bit1_out(bit1_out), .bit1_Mem_out(bit1_Mem_out), 
                                     .bit2_O_6(bit2_O_6), .bit2_O_5(bit2_O_5), .bit2_Sum_0(bit2_Sum_0), .bit2_Sum_1(bit2_Sum_1), .bit2_Cout_lower(bit2_Cout_lower), .bit2_Sum_2(bit2_Sum_2), .bit2_Sum_3(bit2_Sum_3), .bit2_Cout_upper(bit2_Cout_upper), .bit2_out(bit2_out), .bit2_Mem_out(bit2_Mem_out),
@@ -995,7 +995,7 @@ endmodule
         initial 
             begin
                 $dumpfile("dump.vcd");
-                $dumpvars(0, tb_Clb_to_SwBox_Connector);
+                $dumpvars(0, tb_Clb_to_CBox_Connector);
                 
                 #10;
                 bit0_O_6        = 0 ;
@@ -1017,15 +1017,16 @@ endmodule
                 bit0_Mem_out    = 0 ;
                 bit0_out        = 0 ;
                 #10;
+                $finish;
             end
- endmodule;
+ endmodule
  
  
  
  
- module tb_SwBox_to_Clb_Connector;
+ module tb_CBox_to_Clb_Connector;
  
-    logic  [139-1:0]    E_output_logic;
+    logic  [132-1:0]    E_output_logic;
     
     
    logic Cin_8_to_16, Cin_16_to_24, Cin_24_to_32, bit0_a, bit0_b, bit0_c, bit0_d, bit0_e, bit0_f, bit0_Data_in, bit0_write_en_0, bit0_write_en_1, bit0_write_en_2, bit0_write_en_3, bit0_write_en_4, bit0_write_en_5, bit0_write_en_6, 
@@ -1041,7 +1042,7 @@ endmodule
       
  
          
-         SwBox_to_Clb_Connector dut (
+         CBox_to_Clb_Connector dut (
              .E_output_logic(E_output_logic),
          
              .Cin_8_to_16(Cin_8_to_16), .Cin_16_to_24(Cin_16_to_24), .Cin_24_to_32(Cin_24_to_32),
@@ -1069,7 +1070,7 @@ endmodule
             initial                                             
                begin                                           
                    $dumpfile("dump.vcd");                      
-                   $dumpvars(0, tb_SwBox_to_Clb_Connector); 
+                   $dumpvars(0, tb_CBox_to_Clb_Connector); 
                    
                    E_output_logic = 5;
                    #10;
@@ -1077,6 +1078,7 @@ endmodule
                    #10;
                    E_output_logic = 11;
                    #10;
+                   $finish;
                    
                    
                    
@@ -1091,4 +1093,110 @@ endmodule
  
  
  
+ endmodule
+
+
+
+
+ module tb_CBox_to_Dsp_Connector;
+
+    logic [67-1:0] E_output_logic;
+    logic [7:0]    A, B, C, D, E, F;
+    logic [15:0]   G;
+    logic [2:0]    ALU_mode;
+    int i, v, errors;
+
+        CBox_to_Dsp_Connector DUT (.E_output_logic(E_output_logic),
+                                   .A(A), .B(B), .C(C), .D(D), .E(E), .F(F), .G(G),
+                                   .ALU_mode(ALU_mode) );
+
+        initial
+            begin
+                $dumpfile("dump.vcd");
+                $dumpvars(0, tb_CBox_to_Dsp_Connector);
+                errors = 0;
+
+                // random vectors
+                for (v = 1; v <= 8; v = v + 1)
+                    begin
+                        for (i = 0; i <= 66; i = i + 1)
+                            E_output_logic[i] = ($urandom_range(1,0) == 1);
+                        #10;
+                        if ({ALU_mode, G, F, E, D, C, B, A} !== E_output_logic)
+                            errors++;
+                        $display("tb_CBox_to_Dsp_Connector vector %0d: E_output_logic=%h -> A=%h B=%h C=%h D=%h E=%h F=%h G=%h ALU_mode=%b", v, E_output_logic, A, B, C, D, E, F, G, ALU_mode);
+                    end
+
+                // walking one
+                for (i = 0; i <= 66; i = i + 1)
+                    begin
+                        E_output_logic = '0;
+                        E_output_logic[i] = 1'b1;
+                        #1;
+                        if ({ALU_mode, G, F, E, D, C, B, A} !== E_output_logic)
+                            errors++;
+                    end
+
+                if (errors == 0)
+                    $display("tb_CBox_to_Dsp_Connector: PASS (all 67 bits map to the right DSP input)");
+                else
+                    $display("tb_CBox_to_Dsp_Connector: FAIL, %0d errors", errors);
+                $finish;
+            end
+
+ endmodule
+
+
+
+
+ module tb_Dsp_to_CBox_Connector;
+
+    logic [50-1:0] W_output_logic;
+    logic [15:0]   ALU_DSP_Out, Out1, Out2;
+    logic          ALU_DSP_Cout, ZeroFlag;
+    logic [49:0]   pattern;
+    int i, v, errors;
+
+        Dsp_to_CBox_Connector DUT (.W_output_logic(W_output_logic),
+                                   .ALU_DSP_Out(ALU_DSP_Out), .ALU_DSP_Cout(ALU_DSP_Cout),
+                                   .Out1(Out1), .Out2(Out2), .ZeroFlag(ZeroFlag) );
+
+        initial
+            begin
+                $dumpfile("dump.vcd");
+                $dumpvars(0, tb_Dsp_to_CBox_Connector);
+                errors = 0;
+
+                // random vectors
+                for (v = 1; v <= 8; v = v + 1)
+                    begin
+                        ALU_DSP_Out  = $urandom_range(16'hFFFF, 0);
+                        Out1         = $urandom_range(16'hFFFF, 0);
+                        Out2         = $urandom_range(16'hFFFF, 0);
+                        ALU_DSP_Cout = ($urandom_range(1,0) == 1);
+                        ZeroFlag     = ($urandom_range(1,0) == 1);
+                        #10;
+                        if (W_output_logic !== {ZeroFlag, Out2, Out1, ALU_DSP_Cout, ALU_DSP_Out})
+                            errors++;
+                        $display("tb_Dsp_to_CBox_Connector vector %0d: ALU_DSP_Out=%h ALU_DSP_Cout=%b Out1=%h Out2=%h ZeroFlag=%b -> W_output_logic=%h", v, ALU_DSP_Out, ALU_DSP_Cout, Out1, Out2, ZeroFlag, W_output_logic);
+                    end
+
+                // walking one
+                for (i = 0; i <= 49; i = i + 1)
+                    begin
+                        pattern = '0;
+                        pattern[i] = 1'b1;
+                        {ZeroFlag, Out2, Out1, ALU_DSP_Cout, ALU_DSP_Out} = pattern;
+                        #1;
+                        if (W_output_logic !== pattern)
+                            errors++;
+                    end
+
+                if (errors == 0)
+                    $display("tb_Dsp_to_CBox_Connector: PASS (all 50 DSP outputs land on the right W line)");
+                else
+                    $display("tb_Dsp_to_CBox_Connector: FAIL, %0d errors", errors);
+                $finish;
+            end
+
  endmodule
