@@ -13,7 +13,7 @@ jobs:
   hdl-ci:
     name: HDL CI
     runs-on: ubuntu-latest
-    timeout-minutes: 90 
+    timeout-minutes: 120 
 
     steps:
       # 1. Check out repository
@@ -156,9 +156,27 @@ jobs:
               "${sources[@]}" \
               "$tb"
 
-            # Run simulation
+            # Run simulation (output also kept in build/<name>.log for the checks below)
             echo "Running simulation: $name"
-            vvp "$output"
+            vvp "$output" | tee "build/${name}.log"
+
+            # Fail on any real FAIL line. Expected ones print
+            # "CRITICAL WARNING (expected) ... (test passed)" and never contain "] FAIL".
+            if grep -q "\] FAIL" "build/${name}.log"; then
+              echo "FAIL: $tb printed FAIL lines (first 20):"
+              grep "\] FAIL" "build/${name}.log" | head -20
+              exit 1
+            fi
+
+            # Self-checking testbenches end with "all selected applications finished: <n> errors";
+            # where that line exists, n must be 0. Testbenches without it are only checked above.
+            if grep -q "all selected applications finished:" "build/${name}.log"; then
+              if ! grep -q "all selected applications finished: 0 errors" "build/${name}.log"; then
+                echo "FAIL: $tb error count is not 0:"
+                grep "all selected applications finished:" "build/${name}.log"
+                exit 1
+              fi
+            fi
 
             # Report successful simulation
             echo "PASS: $tb"

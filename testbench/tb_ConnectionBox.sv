@@ -15,36 +15,53 @@
 //   S1 placement   : signatures of upper / lower tap tables, taps per row, total muxes, every W number has a mux,
 //                    both blocks equal (0/0 apps) or different (clb_clb_ov1s3)
 //   S2 latches     : load 0 -> all 0; load random bits -> read back; change select with cfg_flag = 0 -> unchanged
-//   S3 pass-through: all selects 0, 4 random vectors: S_out = N_in, N_out = S_in, E_out = 0
-//   S4 every mux   : (RUN_EACH_MUX) every mux alone: an upper mux writes its line, a lower mux reads its line
-//   S5 directed    : through route (odd W), lower reads entering value (even W), no contact, clash B, clash C
+//   S3 pass-through: all selects 0, 4 random vectors: S_out = N_in, N_out = S_in, every E output = z
+//   (S4 "every mux alone" was removed: the S7 directed closure uses every uncovered mux alone)
+//   S5 directed    : through route (odd W), even W (lower reads the upper write), no contact, clash B (rule 3)
 //   S6 check_legal : self-test of the activation-rule checker (legal set -> 0, one set per rule 1..4)
-//   S7 random      : coverage-driven legal route sets (see T2), then RANDOM_ILLEGAL sets with one rule violation:
-//                    check_legal must name the rule, outputs = model G.
-//                    The design prints "CB WARNING rule N" lines for clashes: that is expected there.
-//   T1 directed    : (inside s5_directed, lines "T1a".."T1e", every line has sent / received / expected, one picture each)
-//                    T1a through route on an odd W number (0 and 1)          T1b even W: lower reads the ENTERING value
+//   S7 random      : coverage-driven legal route sets (see T2) up to 85 % of the upper AND of the lower muxes (or 300 sets),
+//                    then the directed closure (every uncovered mux alone on a route carrying 0 and 1, outputs = model G),
+//                    final coverage per group, below 100 % = FAIL.
+//   MODEL G (the testbench's own model, per W number t):
+//     wire(t) = the common value of all writers: track_in(t) (unless it is z) and the pin W_input_logic[r] of every upper
+//               mux r at 1 on t; no writer = z; writers with different values = x.
+//               The stimulus drives track_in = z on every W number that has an upper mux at 1 (switch box off there).
+//     every lower mux reads wire(t) (both blocks, even and odd t). Lower row k = value of the last lower mux at 1 in W order
+//     W0..W205, z if none. Exit of W number t = wire(t).
+//   CLASH CASES (one directed case per activation rule; the design prints a "CB FATAL rule <n>" line when the set is loaded,
+//     the testbench prints a NOTE line after it saying that this is expected; the run goes on):
+//     rule 1 T1i (two upper muxes in one upper row)   rule 2 T1f (two upper muxes on one W number: x or common value)
+//     rule 3 T1d / S5d (two lower muxes in one row, later W wins)   rule 4 T1g (two lower muxes on one W number)
+//   T1 directed    : (inside s5_directed, lines "T1a".."T1i", every line has sent / received / expected, one picture each, except T1i)
+//                    T1a through route on an odd W number (0 and 1)          T1b even W: the lower mux reads the written line (the switch box is off)
 //                    T1c three routes at once, no interference (0 and 1)     T1d clash: two lower muxes of one row, later W wins
 //                    T1e upper muxes to north and south (even t -> N_routing_fabric_out, odd t -> S_routing_fabric_out),
-//                        a later upper mux of the same column stays 0, entering value opposite, every other exit and E all 0
-//                    T1f two upper muxes on one W number (rule 2): odd W larger row wins, even W smaller row wins
+//                        the entering line is z (switch box off), the other upper mux of the column stays 0 with the opposite pin, every other exit passes, E all z
+//                    T1f two upper muxes on one W number (rule 2): pins differ = x, pins equal = the common value
 //                    T1g two lower muxes on one W number (rule 4): both read the entering value
 //                    T1h far-end routes (largest W numbers, last upper row, last lower row), 0 and 1
+//                    T1i two upper muxes in one upper row (rule 1): both W numbers carry the pin
+//                    T1j switch box (track_in driven on the port) and an upper mux on one W number: real short, x if the values differ,
+//                    the common value if equal; odd and even W number, pin 0 and 1; no CB FATAL line expected
 //                    pictures cb_directed_<a..h>_<app>.svg: zoom (+-2 W numbers), mux boxes green 1 / grey 0, arrows with arrowheads in the
 //                    route colour, "R<n> in=v" / "R<n> out=v" in label bands above and below the grid, PASS/FAIL
 //   T4 latch hold  : (after T1) legal set with >= 10 routes loaded, V1 applied; selects inverted with cfg_flag 0: outputs unchanged;
 //                    V2 = ~V1: outputs equal model G of the stored configuration and every route delivers its V2 bit
-//   T2 coverage    : (replaces the legal sets of S7) sets are packed greedily (kinds upper / lower / through / fabric, muxes not
-//                    covered yet first), check_legal must accept every set, 4 vectors V1, ~V1, V3, V4; per vector (a) every route's
-//                    output equals the value sent at its source, (b) every output bit equals model G. A mux is covered when it was
-//                    at 1 on a route that delivered both 0 and 1. Sets continue until 100 % of the upper and of the lower muxes
-//                    are covered or COV_MAX_SETS (300) sets; below 95 % = FAIL, 95..100 % = PASS plus a NOTE line with up to 20 uncovered muxes. Full route table for sets 1..3 only.
+//   T2 coverage    : (the legal sets of S7) sets are packed greedily (kinds upper / lower / through / fabric, muxes not
+//                    covered yet first; on no W number may a lower mux at 1 read a line an upper mux writes), check_legal must
+//                    accept every set, 4 vectors V1, ~V1, V3, V4; per vector (a) every route's output equals the value sent at
+//                    its source, (b) every output bit equals model G. A mux is covered when it was at 1 on a route that delivered
+//                    both 0 and 1. Random sets stop at COV_PCT (85 %) of the upper AND of the lower muxes or COV_MAX_SETS (300)
+//                    sets. Then the closure: every still uncovered mux is used alone on a route with 0 and 1 (model G checked).
+//                    Final line per group: 100 % = PASS, below = FAIL (plus a NOTE line with up to 20 uncovered muxes).
+//                    Full route table for sets 1..3 only.
 //                    picture cb_coverage_<app>.svg: green carried 0 and 1, yellow one value, red never on a route
 //   S8 files       : see below
 //   S9 top         : tb_connection_box runs the applications one after the other
 //   Seed of the random tests: +seed=N on the command line (default 1), printed at the start of every application.
 //
 // ACTIVATION RULES (check_legal returns the first broken rule, 0 = legal)
+//   (these are the design's CB FATAL rules; a set that breaks one is still loaded on purpose in the clash cases)
 //   1 at most one upper 1 per upper row (both blocks)   2 at most one upper 1 per W number, and none on an "occupied" W number
 //   3 at most one lower 1 per lower row                 4 at most one lower 1 per W number
 //
@@ -71,9 +88,7 @@ module tb_app #(
 );
 
     // ---------------------------------------------------------------- SETTINGS
-    localparam bit RUN_EACH_MUX   = 1'b1;     // S4 on/off
     localparam bit RUN_INIT_FILE  = 1'b1;     // apply mux_init_<app>.csv at the end
-    localparam int RANDOM_ILLEGAL = 10;       // S7 sets with one violation
     // Folder for ALL files written and read. It must exist and end with /  (use / also on Windows). "" = working folder
     string out_dir = "";
 
@@ -106,7 +121,7 @@ module tb_app #(
     localparam int MAXON = 256;       // a packed set has at most one mux at 1 per row (TR <= 212)
     localparam int MAXR  = 512;
     localparam int COV_MAX_SETS = 300;   // T2: most sets
-    localparam int COV_PCT      = 95;    // T2: wanted coverage in percent (upper muxes and lower muxes)
+    localparam int COV_PCT      = 85;    // S7: the random part stops at this coverage in percent (upper muxes AND lower muxes)
     localparam int MAXTAP       = 160;   // T2: tap table width per row
     localparam int MAXC         = 4;     // T1: cases kept for a picture
     localparam int MAXDR        = 8;     // T1: routes kept for a picture
@@ -186,12 +201,11 @@ module tb_app #(
     // behaviour model G results
     logic [W-1:0] exp_S, exp_N;
     logic [L-1:0] exp_E;
-    int           mw_up [0:WT-1];
-    int           mw_lt [0:L-1];
-    logic         mw_rd [0:WT-1];
+    int           mw_up [0:WT-1];                      // number of upper muxes at 1 on W number t
+    int           mw_lt [0:L-1];                       // W number of the last lower mux at 1 of lower row k, -1 = none
+    logic         mw_rd [0:WT-1];                      // wire(t)
 
-    logic [W-1:0] zW = '0;
-    logic [L-1:0] zL = '0;
+    logic [L-1:0] zzL = {L{1'bz}};                     // all E outputs unconnected
 
     // T1 directed pictures
     int   dz_nc   = 0;                    // cases recorded
@@ -289,15 +303,26 @@ module tb_app #(
         else            ent_val = S_in[t/2];
     endfunction
 
+    // track_in is a writer of the shared wire: on a W number with an upper mux at 1 the switch box is off, so the value is z
     task automatic set_enter(input int t, input logic v);
-        if (t % 2 == 1) N_in[t/2] = v;
-        else            S_in[t/2] = v;
+        logic vv;
+        vv = v;
+        if (g_ut[t] > 0) vv = 1'bz;
+        if (t % 2 == 1) N_in[t/2] = vv;
+        else            S_in[t/2] = vv;
+    endtask
+
+    // track_in = z on every W number that has an upper mux at 1 in the loaded set (call after any change of N_in / S_in)
+    task automatic free_wires();
+        for (int i = 0; i < n_on; i++)
+            if (on_row[i] < U) set_enter(on_t[i], 1'bz);
     endtask
 
     task automatic zero_inputs();
         N_in          = '0;
         S_in          = '0;
         W_input_logic = '0;
+        free_wires();
     endtask
 
     // first W number >= from where the row has a mux, -1 if none
@@ -307,20 +332,6 @@ module tb_app #(
         for (int t = from; t < WT; t++)
             if (res < 0 && mt[row*WT + t]) res = t;
         next_tap = res;
-    endfunction
-
-    // the n-th (0-based) W number of the row with a mux
-    function automatic int nth_tap(input int row, input int n);
-        int res, cnt;
-        res = -1;
-        cnt = 0;
-        for (int t = 0; t < WT; t++) begin
-            if (mt[row*WT + t]) begin
-                if (cnt == n && res < 0) res = t;
-                cnt++;
-            end
-        end
-        nth_tap = res;
     endfunction
 
     // random inputs (all of them)
@@ -341,6 +352,7 @@ module tb_app #(
         r128[95:64]  = $urandom;
         r128[127:96] = $urandom;
         W_input_logic = r128[U-1:0];
+        free_wires();
     endtask
 
     // ---------------------------------------------------------------- the select set (muxes at 1)
@@ -431,43 +443,48 @@ module tb_app #(
     endtask
 
     // ---------------------------------------------------------------- behaviour model G
-    // Uses only the select set (on_row/on_t), the occupied nothing, and the values driven on the inputs.
+    // Uses only the select set (on_row/on_t) and the values driven on the inputs.
+    //   wire(t) = the common value of all writers: track_in(t) (unless it is z) and the pin W_input_logic[r] of every upper
+    //             mux r at 1 on t; no writer = z; writers with different values = x.
+    //   every lower mux reads wire(t) (both blocks); lower row k = value of the last lower mux at 1 in W order, z if none.
+    //   exit of W number t = wire(t).
     task automatic model_g();
         int row, t, k, c;
-        logic v, ent;
-        for (int i = 0; i < WT; i++) mw_up[i] = -1;
+        logic pin;
+        for (int i = 0; i < WT; i++) begin
+            // writer 1: track_in (the switch box output), unless it is z
+            if (i % 2 == 1) pin = N_in[i/2];
+            else            pin = S_in[i/2];
+            if (pin === 1'bz) begin
+                mw_up[i] = 0;
+                mw_rd[i] = 1'bz;
+            end else begin
+                mw_up[i] = 1;
+                mw_rd[i] = pin;
+            end
+        end
         for (int i = 0; i < L; i++)  mw_lt[i] = -1;
         for (int i = 0; i < n_on; i++) begin
             row = on_row[i];
             t   = on_t[i];
             if (row < U) begin
-                if (t % 2 == 1) begin
-                    if (row > mw_up[t]) mw_up[t] = row;                          // ascending: the last (largest row) wins
-                end else begin
-                    if (mw_up[t] < 0 || row < mw_up[t]) mw_up[t] = row;          // descending: the last (smallest row) wins
-                end
+                pin = W_input_logic[row];
+                if (mw_up[t] == 0)       mw_rd[t] = pin;          // first upper mux at 1 on this W number
+                else if (mw_rd[t] !== pin) mw_rd[t] = 1'bx;       // second one with another pin value
+                mw_up[t]++;
             end else begin
                 k = row - U;
-                if (t > mw_lt[k]) mw_lt[k] = t;                                  // later W number wins
+                if (t > mw_lt[k]) mw_lt[k] = t;                   // later W number wins
             end
         end
         for (t = 0; t < WT; t++) begin
             c = t / 2;
-            if (t % 2 == 1) ent = N_in[c];
-            else            ent = S_in[c];
-            if (mw_up[t] >= 0) v = W_input_logic[mw_up[t]];
-            else               v = ent;
-            if (t % 2 == 1) begin
-                exp_S[c] = v;
-                mw_rd[t] = v;          // lower muxes read after the upper muxes
-            end else begin
-                exp_N[c] = v;
-                mw_rd[t] = ent;        // lower muxes read the entering value
-            end
+            if (t % 2 == 1) exp_S[c] = mw_rd[t];
+            else            exp_N[c] = mw_rd[t];
         end
         for (k = 0; k < L; k++) begin
             if (mw_lt[k] >= 0) exp_E[k] = mw_rd[mw_lt[k]];
-            else               exp_E[k] = 1'b0;
+            else               exp_E[k] = 1'bz;
         end
     endtask
 
@@ -667,6 +684,7 @@ module tb_app #(
         ld_n = select_N2S;
         ld_s = select_S2N;
         pulse();
+        $display("[%s] NOTE S2: the CB FATAL lines above are expected (random latch bits, not a route set)", app_name);
         st_n = dut.u_n2s.sel_state;
         st_s = dut.u_s2n.sel_state;
         bad = 0;
@@ -739,103 +757,10 @@ module tb_app #(
             bad = 0;
             if (S_out !== N_in) bad++;
             if (N_out !== S_in) bad++;
-            if (E_output_logic !== zL) bad++;
-            chk_n("S3 all selects 0, random vector: outputs wrong (S_out=N_in, N_out=S_in, E_out=0), vector", v, 0, bad);
+            if (E_output_logic !== zzL) bad++;
+            chk_n("S3 all selects 0, random vector: outputs wrong (S_out=N_in, N_out=S_in, E_out=z), vector", v, 0, bad);
         end
         zero_inputs();
-    endtask
-
-    // ================================================================= S4 every mux alone
-    task automatic s4_each_mux();
-        int row, t, c, idx, nA, nB, nL, badA, badB, badL;
-        logic [W-1:0] oh;
-        logic [L-1:0] ek;
-        nA = 0; nB = 0; nL = 0;
-        badA = 0; badB = 0; badL = 0;
-        zero_inputs();
-        clear_on();
-        apply_sel();
-        for (row = 0; row < TR; row++) begin
-            for (t = 0; t < WT; t++) begin
-                if (mt[row*WT + t]) begin
-                    c   = t / 2;
-                    idx = row*W + c;
-                    oh  = '0;
-                    oh[c] = 1'b1;
-                    if (t % 2 == 1) select_N2S[idx] = 1'b1;
-                    else            select_S2N[idx] = 1'b1;
-                    pulse();
-                    if (row < U) begin
-                        // A: W_input_logic[row] = 1 -> exit(t) = 1, all other exits 0, E_out 0
-                        nA++;
-                        W_input_logic[row] = 1'b1;
-                        #1;
-                        if (t % 2 == 1) begin
-                            if (S_out !== oh || N_out !== zW || E_output_logic !== zL) begin
-                                badA++;
-                                if (badA <= 10) begin
-                                    errors++;
-                                    $display("[%s] FAIL S4 detail upper mux (row %0d, W %0d) writes: S_out %h N_out %h E_out %h", app_name, row, t, S_out, N_out, E_output_logic);
-                                end
-                            end
-                        end else begin
-                            if (N_out !== oh || S_out !== zW || E_output_logic !== zL) begin
-                                badA++;
-                                if (badA <= 10) begin
-                                    errors++;
-                                    $display("[%s] FAIL S4 detail upper mux (row %0d, W %0d) writes: S_out %h N_out %h E_out %h", app_name, row, t, S_out, N_out, E_output_logic);
-                                end
-                            end
-                        end
-                        // B: line entering at t = 1, W_input_logic[row] = 0 -> overwritten, everything 0
-                        nB++;
-                        W_input_logic[row] = 1'b0;
-                        set_enter(t, 1'b1);
-                        #1;
-                        if (S_out !== zW || N_out !== zW || E_output_logic !== zL) begin
-                            badB++;
-                            if (badB <= 10) begin
-                                errors++;
-                                $display("[%s] FAIL S4 detail upper mux (row %0d, W %0d) overwrites: S_out %h N_out %h E_out %h", app_name, row, t, S_out, N_out, E_output_logic);
-                            end
-                        end
-                        set_enter(t, 1'b0);
-                    end else begin
-                        // lower mux: entering line of t = 1 -> E_out only bit k, exits = entering
-                        nL++;
-                        ek = '0;
-                        ek[row - U] = 1'b1;
-                        set_enter(t, 1'b1);
-                        #1;
-                        if (t % 2 == 1) begin
-                            if (E_output_logic !== ek || S_out !== oh || N_out !== zW) begin
-                                badL++;
-                                if (badL <= 10) begin
-                                    errors++;
-                                    $display("[%s] FAIL S4 detail lower mux (row %0d, W %0d) reads: E_out %h S_out %h N_out %h", app_name, row - U, t, E_output_logic, S_out, N_out);
-                                end
-                            end
-                        end else begin
-                            if (E_output_logic !== ek || N_out !== oh || S_out !== zW) begin
-                                badL++;
-                                if (badL <= 10) begin
-                                    errors++;
-                                    $display("[%s] FAIL S4 detail lower mux (row %0d, W %0d) reads: E_out %h S_out %h N_out %h", app_name, row - U, t, E_output_logic, S_out, N_out);
-                                end
-                            end
-                        end
-                        set_enter(t, 1'b0);
-                    end
-                    if (t % 2 == 1) select_N2S[idx] = 1'b0;
-                    else            select_S2N[idx] = 1'b0;
-                end
-            end
-        end
-        pulse();
-        $display("[%s] S4 muxes tested alone: %0d upper, %0d lower", app_name, nA, nL);
-        chk_int("S4 every upper mux alone, W_input_logic=1: wrong results", 0, badA);
-        chk_int("S4 every upper mux alone, entering line 1 and W_input_logic=0 (line overwritten): wrong results", 0, badB);
-        chk_int("S4 every lower mux alone, entering line 1: wrong results", 0, badL);
     endtask
 
     // ================================================================= S5 directed
@@ -894,7 +819,7 @@ module tb_app #(
             dz_draw(0, "T1a through route, odd W number: W_input_logic -> upper mux -> lower mux -> E_output_logic");
         end
 
-        // ---- b. even W number: the lower mux reads the entering value
+        // ---- b. even W number: the lower mux reads the line after the upper write (model G)
         find_through(0, t, r, k);
         if (t < 0) begin
             chk_int("S5b an even W number with an upper and a lower mux exists (1 = yes)", 1, 0);
@@ -904,27 +829,27 @@ module tb_app #(
             dz_start();
             add_on(r, t);
             add_on(U + k, t);
-            rt_add(2, t, -1, k);
+            rt_add(3, t, r, k);
             rt_add(1, t, r, -1);
             apply_sel();
             zero_inputs();
-            S_in[c] = 1'b1;
+            set_enter(t, 1'b1);                  // the switch box is off here: track_in stays z
             W_input_logic[r] = 1'b0;
             #1;
-            chk3("S5b even W: E_output_logic[k] equals the entering value (1)", r, k, t, 1'b1, E_output_logic[k]);
+            chk3("S5b even W: E_output_logic[k] equals W_input_logic[r] (0)", r, k, t, 1'b0, E_output_logic[k]);
             chk3("S5b even W: N_routing_fabric_out equals W_input_logic[r] (0)", r, k, t, 1'b0, N_out[c]);
             cmp_outputs(nbad);
             chk_n("S5b even W, model G, all outputs, case", 1, 0, nbad);
-            t1b_case(r, k, t, 1'b1, 1'b0);
-            S_in[c] = 1'b0;
+            t1b_case(r, k, t, 1'b0);
+            set_enter(t, 1'b0);
             W_input_logic[r] = 1'b1;
             #1;
-            chk3("S5b even W: E_output_logic[k] equals the entering value (0)", r, k, t, 1'b0, E_output_logic[k]);
+            chk3("S5b even W: E_output_logic[k] equals W_input_logic[r] (1)", r, k, t, 1'b1, E_output_logic[k]);
             chk3("S5b even W: N_routing_fabric_out equals W_input_logic[r] (1)", r, k, t, 1'b1, N_out[c]);
             cmp_outputs(nbad);
             chk_n("S5b even W, model G, all outputs, case", 2, 0, nbad);
-            t1b_case(r, k, t, 1'b0, 1'b1);
-            dz_draw(1, "T1b even W number: the lower mux reads the ENTERING value, the upper mux writes W_input_logic onto N_routing_fabric_out");
+            t1b_case(r, k, t, 1'b1);
+            dz_draw(1, "T1b even W number: the lower mux reads the written line (W_input_logic; the switch box is off)");
         end
 
         // ---- c. no contact: row k has no mux on W number t2
@@ -965,6 +890,7 @@ module tb_app #(
             rt_add(2, t2, -1, k);
             dz_lost[0] = 1;
             apply_sel();
+            clash_note(3);
             zero_inputs();
             set_enter(t1, 1'b1);
             set_enter(t2, 1'b0);
@@ -986,40 +912,14 @@ module tb_app #(
             dz_draw(3, "T1d clash: two lower muxes at 1 in one lower row, the later W number wins");
         end
 
-        // ---- e. clash C: upper mux at 1 on an occupied W number overwrites the through line
-        t = -1;
-        r = -1;
-        for (int i = 0; i < WT; i++) begin
-            if (t < 0) begin
-                for (int j = 0; j < U; j++) if (r < 0 && mt[j*WT + i]) begin
-                    r = j;
-                    t = i;
-                end
-            end
-        end
-        if (t < 0) begin
-            chk_int("S5e an upper mux exists (1 = yes)", 1, 0);
-        end else begin
-            clear_on();
-            occ[t] = 1'b1;
-            add_on(r, t);
-            apply_sel();
-            zero_inputs();
-            set_enter(t, 1'b1);
-            W_input_logic[r] = 1'b0;
-            #1;
-            chk3("S5e clash C: occupied line entering 1, upper mux at 1 with W_input_logic[r]=0 -> exit line 0", r, -1, t, 1'b0, exit_val(t));
-            cmp_outputs(nbad);
-            chk_n("S5e clash C, model G, all outputs, case", 1, 0, nbad);
-            check_legal(rule);
-            chk_int("S5e clash C: check_legal returns rule 2", 2, rule);
-        end
         // ---- T1e: upper muxes to north and south
         t1e_upper_ns();
-        // ---- T1f upper clash on one W number, T1g two lower muxes on one W number, T1h far-end routes
+        // ---- one directed clash case per rule: rule 1 (t1i), rule 2 (T1f), rule 3 (S5d / T1d above), rule 4 (T1g); T1h far-end routes
+        t1i_upper_row_clash();
         t1f_upper_clash();
         t1g_two_lower();
         t1h_far_end();
+        t1j_switch_box_short();
         // ---- T4 latch hold with live data
         t4_latch_hold();
         zero_inputs();
@@ -1172,73 +1072,6 @@ module tb_app #(
         n_rt++;
     endtask
 
-    task automatic try_route(input int kind, output bit ok);
-        int r, k, t, rs, ks, ra, ka;
-        ok = 1'b0;
-        if (kind == 0) begin
-            t = rnd(WT);
-            if (g_ut[t] == 0 && !occ[t]) begin
-                occ[t] = 1'b1;
-                rt_add(0, t, -1, -1);
-                ok = 1'b1;
-            end
-        end else if (kind == 1) begin
-            r = rnd(U);
-            if (g_ur[r] == 0) begin
-                t = nth_tap(r, rnd(tap_n[r]));
-                if (g_ut[t] == 0 && !occ[t]) begin
-                    add_on(r, t);
-                    rt_add(1, t, r, -1);
-                    ok = 1'b1;
-                end
-            end
-        end else if (kind == 2) begin
-            k = rnd(L);
-            if (g_lr[k] == 0) begin
-                t = nth_tap(U + k, rnd(tap_n[U + k]));
-                if (g_lt[t] == 0) begin
-                    add_on(U + k, t);
-                    rt_add(2, t, -1, k);
-                    ok = 1'b1;
-                end
-            end
-        end else begin
-            t = 2*rnd(W) + 1;
-            if (g_ut[t] == 0 && !occ[t] && g_lt[t] == 0) begin
-                rs = rnd(U);
-                ks = rnd(L);
-                ra = -1;
-                ka = -1;
-                for (int i = 0; i < U; i++) begin
-                    r = (rs + i) % U;
-                    if (ra < 0 && g_ur[r] == 0 && mt[r*WT + t]) ra = r;
-                end
-                for (int i = 0; i < L; i++) begin
-                    k = (ks + i) % L;
-                    if (ka < 0 && g_lr[k] == 0 && mt[(U + k)*WT + t]) ka = k;
-                end
-                if (ra >= 0 && ka >= 0) begin
-                    add_on(ra, t);
-                    add_on(U + ka, t);
-                    rt_add(3, t, ra, ka);
-                    ok = 1'b1;
-                end
-            end
-        end
-    endtask
-
-    task automatic gen_set();
-        int target, tries;
-        bit ok;
-        clear_on();
-        target = 6 + rnd(5);
-        tries  = 0;
-        while (n_rt < target && tries < 3000) begin
-            tries++;
-            try_route(rnd(4), ok);
-        end
-    endtask
-
     task automatic kname(input int fd, input int kind);
         if (kind == 0)      $fwrite(fd, "fabric");
         else if (kind == 1) $fwrite(fd, "upper");
@@ -1325,13 +1158,13 @@ module tb_app #(
         unc = (cov[row*WT + t] != 2'b11);
     endfunction
 
-    // may an upper route use the mux (r, t)?  (independent routes: on an odd W number no lower mux at 1 may read the same line)
+    // may an upper route use the mux (r, t)?  (independent routes: on no W number may a lower mux at 1 read a line an upper mux writes)
     function automatic bit up_ok(input int r, input int t);
-        up_ok = (mt[r*WT + t] && g_ur[r] == 0 && g_ut[t] == 0 && !occ[t] && (t % 2 == 0 || g_lt[t] == 0));
+        up_ok = (mt[r*WT + t] && g_ur[r] == 0 && g_ut[t] == 0 && !occ[t] && g_lt[t] == 0);
     endfunction
 
     function automatic bit lo_ok(input int k, input int t);
-        lo_ok = (mt[(U + k)*WT + t] && g_lr[k] == 0 && g_lt[t] == 0 && (t % 2 == 0 || g_ut[t] == 0));
+        lo_ok = (mt[(U + k)*WT + t] && g_lr[k] == 0 && g_lt[t] == 0 && g_ut[t] == 0);
     endfunction
 
     task automatic t2_init();
@@ -1405,13 +1238,13 @@ module tb_app #(
         end
     endtask
 
-    // through routes on odd W numbers (upper mux + lower mux of the same W number); at most maxn of them
+    // through routes on any W number (upper mux + lower mux of the same W number); at most maxn of them
     task automatic t2_through(input bit only_new, input int maxn);
         int t0, t, rs, ks, r, k, ra, ra_n, ka, ka_n, made;
         made = 0;
-        t0   = rnd(W);
-        for (int i = 0; i < W; i++) begin
-            t = 2*((t0 + i) % W) + 1;
+        t0   = rnd(WT);
+        for (int i = 0; i < WT; i++) begin
+            t = (t0 + i) % WT;
             if (made < maxn && g_ut[t] == 0 && g_lt[t] == 0 && !occ[t]) begin
                 rs = rnd(U);
                 ks = rnd(L);
@@ -1547,8 +1380,8 @@ module tb_app #(
         fdr = $fopen(name_r, "w");
         if (fdr != 0) $fwrite(fdr, "set,route,kind,wnum,row_in,row_out,sent,received,expected,result\n");
         else          $display("[%s] cannot write mux_test3_routes_%s.csv (does the folder out_dir exist?)", app_name, app_name);
-        $display("[%s] S7 coverage-driven random sets: seed %0d, at most %0d sets, stop when 100 %% of the upper muxes (%0d) and of the lower muxes (%0d) are covered (FAIL below %0d %%)",
-                 app_name, seed_base, COV_MAX_SETS, tot_up, tot_lo, COV_PCT);
+        $display("[%s] S7 coverage-driven random sets: seed %0d, at most %0d sets, stop when %0d %% of the upper muxes (%0d) and of the lower muxes (%0d) are covered, then a directed closure up to 100 %%",
+                 app_name, seed_base, COV_MAX_SETS, COV_PCT, tot_up, tot_lo);
         s   = 0;
         fin = 1'b0;
         while (!fin && s < COV_MAX_SETS) begin
@@ -1571,6 +1404,7 @@ module tb_app #(
                     N_in          = ~N_in;       // V2 = ~V1: every route carries both 0 and 1
                     S_in          = ~S_in;
                     W_input_logic = ~W_input_logic;
+                    free_wires();                // ~z would be x: track_in stays z where an upper mux writes
                 end else begin
                     rand_inputs();
                 end
@@ -1610,39 +1444,88 @@ module tb_app #(
                          app_name, s, n_rt, kc_set[1], kc_set[2], kc_set[3], kc_set[0], setbad);
                 errors++;
             end
-            fin = (cov_up == tot_up) && (cov_lo == tot_lo);
+            fin = (cov_up*100 >= COV_PCT*tot_up) && (cov_lo*100 >= COV_PCT*tot_lo);
         end
         if (fdr != 0) $fclose(fdr);
         pu = (cov_up*1000) / tot_up;
         pl = (cov_lo*1000) / tot_lo;
-        $display("[%s] S7 coverage after %0d sets: upper muxes %0d of %0d covered (%0d.%0d %%), lower muxes %0d of %0d covered (%0d.%0d %%)",
+        $display("[%s] S7 random part done after %0d sets: upper muxes %0d of %0d covered (%0d.%0d %%), lower muxes %0d of %0d covered (%0d.%0d %%)",
                  app_name, s, cov_up, tot_up, pu/10, pu%10, cov_lo, tot_lo, pl/10, pl%10);
         $display("[%s] S7 routes per kind over %0d sets: upper %0d, lower %0d, through %0d, fabric %0d",
                  app_name, s, kc_all[1], kc_all[2], kc_all[3], kc_all[0]);
+    endtask
+
+    // directed closure: every mux still uncovered is used alone on a route that carries 0 and 1; outputs checked with model G
+    task automatic s7_closure();
+        int nbad, nrb, nuse, bad_all, bad_one;
+        nuse    = 0;
+        bad_all = 0;
+        for (int row = 0; row < TR; row++) begin
+            for (int t = 0; t < WT; t++) begin
+                if (mt[row*WT + t] && cov[row*WT + t] != 2'b11) begin
+                    nuse++;
+                    clear_on();
+                    add_on(row, t);
+                    if (row < U) rt_add(1, t, row, -1);
+                    else         rt_add(2, t, -1, row - U);
+                    apply_sel();
+                    bad_one = 0;
+                    for (int v = 0; v < 2; v++) begin
+                        zero_inputs();
+                        if (row < U) begin
+                            W_input_logic[row] = (v == 1);
+                            set_enter(t, (v == 0));
+                        end else begin
+                            set_enter(t, (v == 1));
+                        end
+                        #1;
+                        cmp_outputs(nbad);                  // model G, every output bit
+                        fill_routes();
+                        nrb = 0;
+                        if (rt_recv[0] !== rt_sent[0]) nrb++;   // bit travel
+                        bad_one = bad_one + nbad + nrb;
+                        t2_mark();
+                    end
+                    if (bad_one != 0) begin
+                        bad_all++;
+                        if (bad_all <= 10) begin
+                            errors++;
+                            $display("[%s] FAIL S7 closure detail mux (row %0d, W %0d) used alone, 0 and 1: expected 0 problems got %0d", app_name, row, t, bad_one);
+                        end
+                    end
+                end
+            end
+        end
+        clear_on();
+        apply_sel();
+        zero_inputs();
+        $display("[%s] S7 closure: %0d muxes were still uncovered and were used alone", app_name, nuse);
+        chk_int("S7 closure: muxes used alone on a route (0 and 1) with wrong result (model G, bit travel)", 0, bad_all);
+    endtask
+
+    // final coverage line per group: below 100 % = FAIL
+    task automatic s7_final_cov();
+        int pu, pl;
+        pu = (cov_up*1000) / tot_up;
+        pl = (cov_lo*1000) / tot_lo;
         if (cov_up == tot_up) begin
             $display("[%s] PASS S7 coverage of the upper muxes: 100 %% (%0d of %0d)", app_name, cov_up, tot_up);
-        end else if (cov_up*100 >= COV_PCT*tot_up) begin
-            $display("[%s] PASS S7 coverage of the upper muxes >= %0d %%: %0d.%0d %%", app_name, COV_PCT, pu/10, pu%10);
-            list_uncovered(1'b1);
         end else begin
-            $display("[%s] FAIL S7 coverage of the upper muxes: expected >= %0d %% got %0d.%0d %%", app_name, COV_PCT, pu/10, pu%10);
+            $display("[%s] FAIL S7 coverage of the upper muxes: expected 100 %% got %0d.%0d %% (%0d of %0d)", app_name, pu/10, pu%10, cov_up, tot_up);
             errors++;
             list_uncovered(1'b1);
         end
         if (cov_lo == tot_lo) begin
             $display("[%s] PASS S7 coverage of the lower muxes: 100 %% (%0d of %0d)", app_name, cov_lo, tot_lo);
-        end else if (cov_lo*100 >= COV_PCT*tot_lo) begin
-            $display("[%s] PASS S7 coverage of the lower muxes >= %0d %%: %0d.%0d %%", app_name, COV_PCT, pl/10, pl%10);
-            list_uncovered(1'b0);
         end else begin
-            $display("[%s] FAIL S7 coverage of the lower muxes: expected >= %0d %% got %0d.%0d %%", app_name, COV_PCT, pl/10, pl%10);
+            $display("[%s] FAIL S7 coverage of the lower muxes: expected 100 %% got %0d.%0d %% (%0d of %0d)", app_name, pl/10, pl%10, cov_lo, tot_lo);
             errors++;
             list_uncovered(1'b0);
         end
         draw_coverage();
     endtask
 
-    // NOTE line: up to 20 muxes of one kind (upper or lower) that were not covered (row, W number)
+    // detail line for a FAIL: up to 20 muxes of one kind (upper or lower) that were not covered (row, W number)
     task automatic list_uncovered(input bit upper);
         int n, lo_r, hi_r;
         if (upper) begin
@@ -1665,26 +1548,9 @@ module tb_app #(
     endtask
 
     task automatic s7_random();
-        int rule, nbad, rl;
-        bit ok;
         s7_cov_random();
-
-        for (int s = 1; s <= RANDOM_ILLEGAL; s++) begin
-            gen_set();
-            rl = 1 + rnd(4);
-            add_violation(rl, ok);
-            if (!ok) begin
-                chk_n("S7 could build an illegal set (1 = yes), set", s, 1, 0);
-            end else begin
-                check_legal(rule);
-                chk_n("S7 illegal set: check_legal returns the violated rule, planned rule", rl, rl, rule);
-            end
-            apply_sel();
-            rand_inputs();
-            #1;
-            cmp_outputs(nbad);
-            chk_n("S7 illegal set: all outputs equal model G, wrong bits, set", s, 0, nbad);
-        end
+        s7_closure();
+        s7_final_cov();
         zero_inputs();
         clear_on();
         apply_sel();
@@ -1847,6 +1713,134 @@ module tb_app #(
         end
     endtask
 
+    // an illegal set was just loaded on purpose: the design prints "CB FATAL rule <n>" at the load (call after apply_sel)
+    task automatic clash_note(input int rule);
+        $display("[%s] NOTE the 'CB FATAL rule %0d' line above is expected here (illegal set loaded on purpose)", app_name, rule);
+    endtask
+
+    // T1i: two upper muxes at 1 in one upper row (rule 1), on two different W numbers, nothing else at 1.
+    // Model G: both W numbers get the pin W_input_logic[r], nothing else changes, every E output is z.
+    task automatic t1i_upper_row_clash();
+        int r, t1, t2, rule, nb, nbad;
+        logic v;
+        r  = 0;
+        t1 = next_tap(r, 0);
+        t2 = -1;
+        if (t1 >= 0) t2 = next_tap(r, t1 + 1);
+        if (t1 < 0 || t2 < 0) begin
+            chk_int("T1i an upper row with two muxes exists (1 = yes)", 1, 0);
+        end else begin
+            clear_on();
+            add_on(r, t1);
+            add_on(r, t2);
+            check_legal(rule);
+            chk_int("T1i check_legal reports rule 1 (two upper muxes in one upper row)", 1, rule);
+            apply_sel();
+            clash_note(1);
+            for (int d = 0; d < 2; d++) begin
+                v = (d == 1);
+                zero_inputs();
+                W_input_logic[r] = v;
+                set_enter(t1, !v);
+                set_enter(t2, !v);
+                #1;
+                t1_line("T1i rule 1 clash: first W number carries W_input_logic[r]", r, -1, t1, W_input_logic[r], exit_val(t1), v);
+                t1_line("T1i rule 1 clash: second W number carries W_input_logic[r]", r, -1, t2, W_input_logic[r], exit_val(t2), v);
+                nb = 0;
+                for (int i = 0; i < L; i++) if (E_output_logic[i] !== 1'bz) nb++;
+                chk_n("T1i rule 1 clash: every E_output_logic bit is z, wrong bits, case", d, 0, nb);
+                cmp_outputs(nbad);
+                chk_n("T1i rule 1 clash, model G, all outputs, case", d, 0, nbad);
+            end
+        end
+    endtask
+
+    // T1j: the switch box (track_in, driven by this test on the port, no switch box instance) and an upper mux write the same W number:
+    // a real short. Only that upper latch (and one lower latch on the same W number, if there is one) is at 1.
+    // track_in(t) = NOT pin: x on the exit and on E_output_logic[k]; track_in(t) = pin: that value.
+    task automatic t1j_case(input int t, input string par);
+        int r, k, nb, nbad;
+        logic v, ti, wv;
+        r = -1;
+        for (int rr = U - 1; rr >= 0; rr--) if (mt[rr*WT + t]) r = rr;
+        k = -1;
+        for (int kk = L - 1; kk >= 0; kk--) if (mt[(U + kk)*WT + t]) k = kk;
+        if (r < 0) begin
+            chk_int("T1j a W number with an upper mux of this parity exists (1 = yes)", 1, 0);
+        end else begin
+            clear_on();
+            add_on(r, t);
+            if (k >= 0) add_on(U + k, t);
+            apply_sel();
+            for (int d = 0; d < 4; d++) begin
+                v = (d >= 2);
+                if (d % 2 == 0) begin
+                    ti = !v;
+                    wv = 1'bx;
+                end else begin
+                    ti = v;
+                    wv = v;
+                end
+                zero_inputs();
+                W_input_logic[r] = v;
+                if (t % 2 == 1) N_in[t/2] = ti;
+                else            S_in[t/2] = ti;
+                #1;
+                if (ti === !v)
+                    t1_line("T1j switch box drives NOT the pin: the exit line is x (short)", r, k, t, ti, exit_val(t), wv);
+                else
+                    t1_line("T1j switch box drives the same value as the pin: the exit line carries that value", r, k, t, ti, exit_val(t), wv);
+                if (k >= 0) begin
+                    if (ti === !v)
+                        t1_line("T1j switch box drives NOT the pin: E_output_logic[k] is x (short)", r, k, t, ti, E_output_logic[k], wv);
+                    else
+                        t1_line("T1j switch box drives the same value as the pin: E_output_logic[k] carries that value", r, k, t, ti, E_output_logic[k], wv);
+                end
+                nb = 0;
+                for (int i = 0; i < L; i++) if (i != k && E_output_logic[i] !== 1'bz) nb++;
+                chk_n("T1j every other E_output_logic bit is z, wrong bits, case", d, 0, nb);
+                cmp_outputs(nbad);
+                chk_n("T1j model G with track_in as a writer, all outputs, case", d, 0, nbad);
+            end
+        end
+    endtask
+
+    task automatic t1j_switch_box_short();
+        int to, te;
+        to = -1;
+        te = -1;
+        for (int tt = WT - 1; tt >= 0; tt--) begin
+            if (tt % 2 == 1) begin
+                for (int rr = 0; rr < U; rr++) if (mt[rr*WT + tt]) to = tt;
+            end
+        end
+        // prefer a W number that also has a lower mux, first one found from the low end
+        for (int tt = WT - 1; tt >= 0; tt--) begin
+            for (int kk = 0; kk < L; kk++) begin
+                if (mt[(U + kk)*WT + tt]) begin
+                    for (int rr = 0; rr < U; rr++) begin
+                        if (mt[rr*WT + tt]) begin
+                            if (tt % 2 == 1) to = tt;
+                            else             te = tt;
+                        end
+                    end
+                end
+            end
+        end
+        if (te < 0) begin
+            for (int tt = WT - 1; tt >= 0; tt--) begin
+                if (tt % 2 == 0) begin
+                    for (int rr = 0; rr < U; rr++) if (mt[rr*WT + tt]) te = tt;
+                end
+            end
+        end
+        $display("[%s] NOTE T1j: switch box and upper mux on one W number is a real short (x); the design message cannot see it (it reads only latches), so no CB FATAL line is expected here", app_name);
+        if (to < 0) chk_int("T1j an odd W number with an upper mux exists (1 = yes)", 1, 0);
+        else        t1j_case(to, "odd");
+        if (te < 0) chk_int("T1j an even W number with an upper mux exists (1 = yes)", 1, 0);
+        else        t1j_case(te, "even");
+    endtask
+
     // start a directed test (call after clear_on)
     task automatic dz_start();
         dz_nc   = 0;
@@ -1879,16 +1873,16 @@ module tb_app #(
         end
     endtask
 
-    // T1b, one case: ev = golden value the lower mux must read (the entering value), wv = golden value the upper mux writes
-    task automatic t1b_case(input int r, input int k, input int t, input logic ev, input logic wv);
-        rt_sent[0] = ent_val(t);
+    // T1b, one case: wv = golden value the upper mux writes; the lower mux reads the same value (the entering line is z, switch box off)
+    task automatic t1b_case(input int r, input int k, input int t, input logic wv);
+        rt_sent[0] = W_input_logic[r];
         rt_recv[0] = E_output_logic[k];
-        rt_exp[0]  = ev;
+        rt_exp[0]  = wv;
         rt_sent[1] = W_input_logic[r];
         rt_recv[1] = exit_val(t);
         rt_exp[1]  = wv;
-        t1_line("T1b even W: E_output_logic[k] equals the ENTERING value", r, k, t, rt_sent[0], rt_recv[0], ev);
-        t1_line("T1b even W: N_routing_fabric_out equals W_input_logic[r], not the entering value", r, k, t, rt_sent[1], rt_recv[1], wv);
+        t1_line("T1b even W: E_output_logic[k] equals W_input_logic[r] (the lower mux reads the written line)", r, k, t, rt_sent[0], rt_recv[0], wv);
+        t1_line("T1b even W: N_routing_fabric_out equals W_input_logic[r] (the switch box is off)", r, k, t, rt_sent[1], rt_recv[1], wv);
         dz_rec();
     endtask
 
@@ -1976,8 +1970,8 @@ module tb_app #(
                 t1_line("T1c exit of route 1's W number still carries the entering value", -1, k1, t1, a, exit_val(t1), a);
                 t1_line("T1c exit of route 2's W number still carries the entering value", -1, k2, t2, b, exit_val(t2), b);
                 nb = 0;
-                for (int i = 0; i < L; i++) if (i != k1 && i != k2 && E_output_logic[i] !== 1'b0) nb++;
-                chk_n("T1c every other E_output_logic bit is 0, wrong bits, case", d, 0, nb);
+                for (int i = 0; i < L; i++) if (i != k1 && i != k2 && E_output_logic[i] !== 1'bz) nb++;
+                chk_n("T1c every other E_output_logic bit is z, wrong bits, case", d, 0, nb);
                 cmp_outputs(nbad);
                 chk_n("T1c model G, all outputs, case", d, 0, nbad);
                 dz_rec();
@@ -1986,7 +1980,7 @@ module tb_app #(
         end
     endtask
 
-    // T1e: upper muxes to north and south, with a later upper mux of the same column left at 0
+    // T1e: upper muxes to north and south, with another upper mux of the same column left at 0 (drives nothing)
     task automatic t1e_upper_ns();
         int te, tq, i1, i1b, i2, i2b, lo, hi, best, dst, ce, cq, nb, nbad, rule;
         logic w1, w2;
@@ -2003,7 +1997,7 @@ module tb_app #(
                 end
                 if (lo >= 0 && hi > lo) begin
                     te  = tt;
-                    i1  = hi;      // even W: the travel goes from the larger to the smaller row, so the smaller row is later
+                    i1  = hi;      // even W: the upper mux at 1 (one writer of the shared wire); the other row stays at 0
                     i1b = lo;
                 end
             end
@@ -2026,7 +2020,7 @@ module tb_app #(
                     if (dst < best) begin
                         best = dst;
                         tq   = tt;
-                        i2   = lo;     // odd W: the travel goes from the smaller to the larger row, so the larger row is later
+                        i2   = lo;     // odd W: the upper mux at 1 (one writer of the shared wire); the other row stays at 0
                         i2b  = hi;
                     end
                 end
@@ -2055,9 +2049,9 @@ module tb_app #(
                 w2 = !w1;
                 W_input_logic[i1]  = w1;
                 W_input_logic[i2]  = w2;
-                W_input_logic[i1b] = !w1;      // the later muxes (at 0) have the opposite value on their line
+                W_input_logic[i1b] = !w1;      // the muxes at 0 have the opposite pin; they drive nothing and must not disturb the wire
                 W_input_logic[i2b] = !w2;
-                set_enter(te, !w1);            // entering values are the opposite of what the upper muxes write
+                set_enter(te, !w1);            // the entering line is z here (switch box off): the upper mux is the only writer
                 set_enter(tq, !w2);
                 #1;
                 rt_sent[0] = W_input_logic[i1];
@@ -2075,21 +2069,21 @@ module tb_app #(
                 end
                 chk_n("T1e every other N/S exit equals its entering value, wrong bits, case", d, 0, nb);
                 nb = 0;
-                for (int i = 0; i < L; i++) if (E_output_logic[i] !== 1'b0) nb++;
-                chk_n("T1e E_output_logic is all 0, wrong bits, case", d, 0, nb);
+                for (int i = 0; i < L; i++) if (E_output_logic[i] !== 1'bz) nb++;
+                chk_n("T1e E_output_logic is all z, wrong bits, case", d, 0, nb);
                 cmp_outputs(nbad);
                 chk_n("T1e model G, all outputs, case", d, 0, nbad);
                 dz_rec();
             end
-            dz_draw(4, "T1e upper muxes to north and south: W_input_logic overwrites the entering value, a later mux at 0 passes it on");
+            dz_draw(4, "T1e upper muxes to north and south: one shared wire, the upper mux at 1 is the only writer, the upper mux at 0 drives nothing");
         end
     endtask
 
-    // T1f: two upper muxes at 1 on one W number (rule 2). Odd W (travel top to bottom): the larger upper row wins.
-    // Even W (travel bottom to top): the smaller upper row wins. Golden values come from these two sentences only.
+    // T1f: two upper muxes at 1 on one W number (rule 2), on an odd and on an even W number. Model G: both write their pin onto the
+    // one shared wire: pins differ = x, pins equal = the common value; a lower mux at 1 on the same W number reads the same wire value.
     task automatic t1f_upper_clash();
         int to, te, ra, rb, ea, eb, ko, ke, rule, nb, lo, hi, i0, i1, i2, i3, i4;
-        logic v;
+        logic pa, pb, wv;
         to = -1; ra = -1; rb = -1;
         for (int tt = 1; tt < WT; tt = tt + 2) begin
             if (to < 0) begin
@@ -2147,64 +2141,68 @@ module tb_app #(
             else         rt_add(1, to, rb, -1);
             i1 = n_rt;
             rt_add(1, to, ra, -1);
-            dz_lost[i1] = 1;
             i2 = n_rt;
             rt_add(1, te, ea, -1);
             i3 = n_rt;
             rt_add(1, te, eb, -1);
-            dz_lost[i3] = 1;
             i4 = -1;
             if (ke >= 0) begin
                 i4 = n_rt;
-                rt_add(2, te, -1, ke);
+                rt_add(3, te, ea, ke);
             end
             check_legal(rule);
             chk_int("T1f check_legal reports rule 2 (two upper muxes on one W number)", 2, rule);
             apply_sel();
-            for (int d = 0; d < 2; d++) begin
-                v = (d == 1);
+            clash_note(2);
+            // 4 cases: pins differ (0/1 and 1/0): the wire is x; pins equal (0/0 and 1/1): the wire is the common value
+            for (int d = 0; d < 4; d++) begin
+                pa = (d == 1 || d == 3);
+                if (d < 2) pb = !pa;
+                else       pb = pa;
+                if (d < 2) wv = 1'bx;
+                else       wv = pa;
                 zero_inputs();
-                W_input_logic[ra] = v;
-                W_input_logic[rb] = !v;
-                W_input_logic[ea] = v;
-                W_input_logic[eb] = !v;
-                set_enter(to, v);
-                set_enter(te, !v);
+                W_input_logic[ra] = pa;
+                W_input_logic[rb] = pb;
+                W_input_logic[ea] = pa;
+                W_input_logic[eb] = pb;
+                set_enter(to, !pa);
+                set_enter(te, !pa);
                 #1;
                 rt_sent[i0] = W_input_logic[rb];
                 if (ko >= 0) rt_recv[i0] = E_output_logic[ko];
                 else         rt_recv[i0] = exit_val(to);
-                rt_exp[i0]  = !v;
+                rt_exp[i0]  = wv;
                 rt_sent[i1] = W_input_logic[ra];
                 rt_recv[i1] = exit_val(to);
-                rt_exp[i1]  = exit_val(to);          // overwritten route: not checked
+                rt_exp[i1]  = wv;
                 rt_sent[i2] = W_input_logic[ea];
                 rt_recv[i2] = exit_val(te);
-                rt_exp[i2]  = v;
+                rt_exp[i2]  = wv;
                 rt_sent[i3] = W_input_logic[eb];
                 rt_recv[i3] = exit_val(te);
-                rt_exp[i3]  = exit_val(te);          // overwritten route: not checked
+                rt_exp[i3]  = wv;
                 if (ke >= 0) begin
-                    rt_sent[i4] = ent_val(te);
+                    rt_sent[i4] = W_input_logic[ea];
                     rt_recv[i4] = E_output_logic[ke];
-                    rt_exp[i4]  = !v;
+                    rt_exp[i4]  = wv;
                 end
-                t1_line("T1f odd W clash: S_routing_fabric_out[(t-1)/2] equals W_input_logic[rb] (larger upper row wins)", rb, -1, to, W_input_logic[rb], exit_val(to), !v);
+                t1_line("T1f odd W clash: S_routing_fabric_out[(t-1)/2] is x if the two pins differ, the common value if equal", rb, -1, to, W_input_logic[rb], exit_val(to), wv);
                 if (ko >= 0)
-                    t1_line("T1f odd W clash: E_output_logic[k] equals the winner above (W_input_logic[rb])", rb, ko, to, W_input_logic[rb], E_output_logic[ko], !v);
-                t1_line("T1f even W clash: N_routing_fabric_out[t/2] equals W_input_logic[ra] (smaller upper row wins)", ea, -1, te, W_input_logic[ea], exit_val(te), v);
+                    t1_line("T1f odd W clash: E_output_logic[k] reads the same wire value", rb, ko, to, W_input_logic[rb], E_output_logic[ko], wv);
+                t1_line("T1f even W clash: N_routing_fabric_out[t/2] is x if the two pins differ, the common value if equal", ea, -1, te, W_input_logic[ea], exit_val(te), wv);
                 if (ke >= 0)
-                    t1_line("T1f even W clash: E_output_logic[k] equals the ENTERING value", -1, ke, te, ent_val(te), E_output_logic[ke], !v);
+                    t1_line("T1f even W clash: E_output_logic[k] reads the same wire value", ea, ke, te, W_input_logic[ea], E_output_logic[ke], wv);
                 nb = 0;
                 for (int i = 0; i < W; i++) begin
                     if (i != te/2 && N_out[i] !== S_in[i]) nb++;
                     if (i != to/2 && S_out[i] !== N_in[i]) nb++;
                 end
-                for (int i = 0; i < L; i++) if (i != ko && i != ke && E_output_logic[i] !== 1'b0) nb++;
-                chk_n("T1f every other output equals its entering value (E_output_logic = 0), wrong bits, case", d, 0, nb);
+                for (int i = 0; i < L; i++) if (i != ko && i != ke && E_output_logic[i] !== 1'bz) nb++;
+                chk_n("T1f every other output equals its entering value (E_output_logic = z), wrong bits, case", d, 0, nb);
                 dz_rec();
             end
-            dz_draw(5, "T1f clash: two upper muxes at 1 on one W number, odd W larger row wins, even W smaller row wins");
+            dz_draw(5, "T1f clash: two upper muxes at 1 on one W number: pins differ = x, pins equal = the common value");
         end
     endtask
 
@@ -2243,6 +2241,7 @@ module tb_app #(
             check_legal(rule);
             chk_int("T1g check_legal reports rule 4 (two lower muxes on one W number)", 4, rule);
             apply_sel();
+            clash_note(4);
             for (int d = 0; d < 2; d++) begin
                 v = (d == 1);
                 zero_inputs();
@@ -2258,8 +2257,8 @@ module tb_app #(
                 t1_line("T1g second lower mux: E_output_logic[k2] equals the entering value", -1, k2, tg, ent_val(tg), E_output_logic[k2], v);
                 t1_line("T1g exit of the W number equals the entering value (lower muxes only read)", -1, -1, tg, ent_val(tg), exit_val(tg), v);
                 nb = 0;
-                for (int i = 0; i < L; i++) if (i != k1 && i != k2 && E_output_logic[i] !== 1'b0) nb++;
-                chk_n("T1g every other E_output_logic bit is 0, wrong bits, case", d, 0, nb);
+                for (int i = 0; i < L; i++) if (i != k1 && i != k2 && E_output_logic[i] !== 1'bz) nb++;
+                chk_n("T1g every other E_output_logic bit is z, wrong bits, case", d, 0, nb);
                 dz_rec();
             end
             dz_draw(6, "T1g clash: two lower muxes at 1 on one W number, both read the entering value");
@@ -2353,10 +2352,10 @@ module tb_app #(
                 if (have_cu) set_enter(tcu, !v);
                 if (have_cl) set_enter(tcl, v);
                 #1;
-                // golden values: every route delivers its source value, every other output = entering value, other E = 0
+                // golden values: every route delivers its source value, every other output = entering value, other E = z
                 eS = N_in;
                 eN = S_in;
-                eE = '0;
+                eE = {L{1'bz}};
                 eS[ta/2] = v;
                 eE[ka]   = v;
                 eN[tb/2] = v;
@@ -2392,7 +2391,7 @@ module tb_app #(
                     if (S_out[i] !== eS[i]) nb++;
                 end
                 for (int i = 0; i < L; i++) if (E_output_logic[i] !== eE[i]) nb++;
-                chk_n("T1h every output equals its golden value (route value, else entering value / 0), wrong bits, case", d, 0, nb);
+                chk_n("T1h every output equals its golden value (route value, else entering value / z), wrong bits, case", d, 0, nb);
                 dz_rec();
             end
             dz_draw(7, "T1h far-end routes: largest W numbers, last upper row, last lower row");
@@ -2438,6 +2437,7 @@ module tb_app #(
         N_in          = ~N_in;
         S_in          = ~S_in;
         W_input_logic = ~W_input_logic;
+        free_wires();                          // ~z would be x: track_in stays z where an upper mux writes
         #1;
         cmp_outputs(nbad);
         fill_routes();
@@ -2627,9 +2627,9 @@ module tb_app #(
             end
             xb = 8;
             if (dz_note == 1)      $fwrite(fds, "<text x='%0d' y='%0d' font-family='monospace' font-size='11'>note: two lower muxes at 1 in one lower row = clash, the later W number wins, check_legal reports rule 3</text>\n", xb, yy);
-            else if (dz_note == 2) $fwrite(fds, "<text x='%0d' y='%0d' font-family='monospace' font-size='11'>note: the upper mux at 1 writes W_input_logic onto the line; the later upper mux of the column stays 0 (grey) and passes the value on</text>\n", xb, yy);
+            else if (dz_note == 2) $fwrite(fds, "<text x='%0d' y='%0d' font-family='monospace' font-size='11'>note: the upper mux at 1 writes W_input_logic onto the line; the other upper mux of the column stays 0 (grey) and drives nothing (one shared wire, one writer)</text>\n", xb, yy);
             else if (dz_note == 3) $fwrite(fds, "<text x='%0d' y='%0d' font-family='monospace' font-size='11'>note: N_in to a lower row, S_in to another lower row and a free line work at the same time without touching each other</text>\n", xb, yy);
-            else if (dz_note == 5) $fwrite(fds, "<text x='%0d' y='%0d' font-family='monospace' font-size='11'>note: two upper muxes at 1 on one W number = clash (rule 2); odd W: the larger upper row wins, even W: the smaller upper row wins (grey dashed = overwritten)</text>\n", xb, yy);
+            else if (dz_note == 5) $fwrite(fds, "<text x='%0d' y='%0d' font-family='monospace' font-size='11'>note: two upper muxes at 1 on one W number = clash (rule 2, CB FATAL rule 2 expected); both write the one wire: pins differ = x, pins equal = the common value</text>\n", xb, yy);
             else if (dz_note == 6) $fwrite(fds, "<text x='%0d' y='%0d' font-family='monospace' font-size='11'>note: two lower muxes at 1 on one W number = clash (rule 4); both only read the line, so both E_output_logic bits equal the entering value</text>\n", xb, yy);
             else if (dz_note == 7) $fwrite(fds, "<text x='%0d' y='%0d' font-family='monospace' font-size='11'>note: routes at the far end of the grid (largest W numbers, last upper row, last lower row), each with 0 and with 1 on its source</text>\n", xb, yy);
             else                   $fwrite(fds, "<text x='%0d' y='%0d' font-family='monospace' font-size='11'>note: sent value at the source, received value at the destination</text>\n", xb, yy);
@@ -2796,7 +2796,6 @@ module tb_app #(
         s3_passthrough();
         write_locations();
         if (RUN_INIT_FILE) write_init_template();
-        if (RUN_EACH_MUX) s4_each_mux();
         s5_directed();
         s6_selftest();
         s7_random();

@@ -239,6 +239,10 @@ module tb_adder;
     $dumpfile("dump.vcd");
     $dumpvars(0, tb_adder);
 
+     a=0;b=0;//0
+    #10//
+    a=0;b=0;//10
+    #10//
     a=0;b=0;cin=0;//0
     #10//
     a=0;b=0;cin=1;//10

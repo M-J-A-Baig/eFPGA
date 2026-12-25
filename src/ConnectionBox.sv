@@ -25,14 +25,17 @@
 // with shift = 0 for upper rows and shift = lower_shift for lower rows.
 //
 // Behaviour
-//   upper mux: value 1 writes its horizontal line onto the vertical line; value 0 passes the line on.
-//   lower mux: value 1 reads the vertical line onto the lower row; it never writes the vertical line.
+//   one shared wire per W number: in a block, column col has ONE net trk[col]. It is driven by the track entering
+//     the box (track_in[col]) and by every upper mux of that column. The track leaves as track_out[col] = trk[col].
+//   upper mux: value 1 writes its horizontal line onto the shared wire; value 0 drives nothing (z), so the value
+//     already on the wire stays. Two upper muxes at 1 on one W number with different values give x (the bitstream
+//     must avoid it, there is no hardware protection).
+//   lower mux: value 1 reads the shared wire onto the lower row; it never writes the wire. Every reader of a W
+//     number sees the same value, in both blocks (even and odd W numbers alike).
 //   a crossing without a mux = no contact. A latch that never got a value reads x (no value).
-//   odd W numbers (u_n2s): the upper muxes come before the lower muxes, so a lower mux sees the line after
-//     the upper muxes (through route possible). even W numbers (u_s2n): the lower muxes come first, so a lower
-//     mux sees the entering value.
 //   lower chain: lower row k runs through W0, W1, W2 ... W205, the value after W205 is E_output_logic[k].
-//     The first column starts with 1'b0. A column without a mux passes the chain on.
+//     The first column starts with 1'bz (z = empty, a pin that reads nothing gets z). A column without a mux passes
+//     the chain on; the last lower mux at 1 in W order wins.
 //     The chain and the mux outputs use unpacked arrays (one small net per row) because simulators like Icarus
 //     re-send a whole flat vector on every bit change, which made the 206-deep chain far too slow.
 //
@@ -41,7 +44,7 @@
 //   conditions many times (more than 15 minutes per instance), so the functions are only used for localparams
 //   inside a mux scope (or per column / per row).
 //
-// Activation rules (checked by the testbench; the simulation-only warning in the top module covers
+// Activation rules (checked by the testbench; the simulation-only message "CB FATAL rule" in the top module covers
 // rules 1, 3, 4 and the count part of rule 2)
 //   1. an upper row has at most one mux at 1 over both blocks
 //   2. a W number has at most one upper mux at 1
@@ -107,7 +110,7 @@ module ConnectionBox #(
     genvar k;
     for (k = 0; k < clb_in_cb_out; k++) begin : CB_chain
         // lower row k runs W0, W1, W2 ... W205: u_s2n col c is W number 2c, u_n2s col c is W number 2c+1
-        assign s2n_chain_in[k] = {n2s_chain_out[k][W-2:0], 1'b0};   // col 0 (W0) starts with 1'b0, col c gets W number 2c-1
+        assign s2n_chain_in[k] = {n2s_chain_out[k][W-2:0], 1'bz};   // col 0 (W0) starts with 1'bz (empty), col c gets W number 2c-1
         assign n2s_chain_in[k] = s2n_chain_out[k];                  // col c (W number 2c+1) gets W number 2c
         assign E_output_logic[k] = n2s_chain_out[k][W-1];           // the value after W205
     end
@@ -143,12 +146,11 @@ module ConnectionBox #(
     );
 
     // synthesis translate_off
-    // Simulation-only warning: when the latches are loaded (cfg_flag falls), check the activation rules
-    // that can be seen from the stored select bits. It only prints, it changes nothing.
+    // Simulation-only message: when the latches are loaded (cfg_flag falls), check the activation rules
+    // that can be seen from the stored select bits. Every case is printed. It only prints, it changes nothing.
     always @(negedge cfg_flag) begin : clash_check
         bit [W-1:0] rn, rs, seen_n, seen_s, dup_n, dup_s;   // 'bit' turns x/z (no mux, no value) into 0
-        int r, kk, n, c, msgs;
-        msgs = 0;
+        int r, kk, n, c;
 
         // rule 1: an upper row has at most one 1 over both blocks; rule 2 (count part): a W number has at most one upper 1
         seen_n = '0; seen_s = '0; dup_n = '0; dup_s = '0;
@@ -156,26 +158,23 @@ module ConnectionBox #(
             rn = u_n2s.sel_state[r*W +: W];
             rs = u_s2n.sel_state[r*W +: W];
             n = $countones(rn) + $countones(rs);
-            if (n > 1 && msgs < 20) begin
-                $display("CB WARNING rule 1: upper row %0d (W_input_logic[%0d]) has %0d muxes at 1", r, r, n);
-                msgs++;
+            if (n > 1) begin
+                $display("CB FATAL rule 1: upper row %0d (W_input_logic[%0d]) has %0d muxes at 1", r, r, n);
             end
             dup_n |= seen_n & rn;  seen_n |= rn;
             dup_s |= seen_s & rs;  seen_s |= rs;
         end
         if (dup_s != 0) begin
             for (c = 0; c < W; c++) begin
-                if (dup_s[c] && msgs < 20) begin
-                    $display("CB WARNING rule 2: W number %0d has more than one upper mux at 1", 2*c);
-                    msgs++;
+                if (dup_s[c]) begin
+                    $display("CB FATAL rule 2: W number %0d has more than one upper mux at 1", 2*c);
                 end
             end
         end
         if (dup_n != 0) begin
             for (c = 0; c < W; c++) begin
-                if (dup_n[c] && msgs < 20) begin
-                    $display("CB WARNING rule 2: W number %0d has more than one upper mux at 1", 2*c + 1);
-                    msgs++;
+                if (dup_n[c]) begin
+                    $display("CB FATAL rule 2: W number %0d has more than one upper mux at 1", 2*c + 1);
                 end
             end
         end
@@ -186,26 +185,23 @@ module ConnectionBox #(
             rn = u_n2s.sel_state[(clb_output_cb_in + kk)*W +: W];
             rs = u_s2n.sel_state[(clb_output_cb_in + kk)*W +: W];
             n = $countones(rn) + $countones(rs);
-            if (n > 1 && msgs < 20) begin
-                $display("CB WARNING rule 3: lower row %0d (E_output_logic[%0d]) has %0d muxes at 1, only the later one in W order reaches the output", kk, kk, n);
-                msgs++;
+            if (n > 1) begin
+                $display("CB FATAL rule 3: lower row %0d (E_output_logic[%0d]) has %0d muxes at 1, only the later one in W order reaches the output", kk, kk, n);
             end
             dup_n |= seen_n & rn;  seen_n |= rn;
             dup_s |= seen_s & rs;  seen_s |= rs;
         end
         if (dup_s != 0) begin
             for (c = 0; c < W; c++) begin
-                if (dup_s[c] && msgs < 20) begin
-                    $display("CB WARNING rule 4: W number %0d has more than one lower mux at 1", 2*c);
-                    msgs++;
+                if (dup_s[c]) begin
+                    $display("CB FATAL rule 4: W number %0d has more than one lower mux at 1", 2*c);
                 end
             end
         end
         if (dup_n != 0) begin
             for (c = 0; c < W; c++) begin
-                if (dup_n[c] && msgs < 20) begin
-                    $display("CB WARNING rule 4: W number %0d has more than one lower mux at 1", 2*c + 1);
-                    msgs++;
+                if (dup_n[c]) begin
+                    $display("CB FATAL rule 4: W number %0d has more than one lower mux at 1", 2*c + 1);
                 end
             end
         end
@@ -597,58 +593,7 @@ module ConnectionBox_oneway #(
     //   upper row r, column col: T = 2*col + (S2N ? 0 : 1); IDX = ((T + overlapping_factor*r) % 206 + 206) % 206
     //   lower row k, column col: IDX = ((T + overlapping_factor*k - lower_shift) % 206 + 206) % 206
     // The constant functions below call no other function (Icarus rejects that), so each one repeats the
-    // tap test inline. They are used only for localparams inside a mux scope, per column or per row.
-
-    // the upper mux BEFORE row r on column col in travel order, or -1 if none
-    //   S2N = 0: nearest r2 < r with a tap (rows ascending); S2N = 1: nearest r2 > r with a tap (rows descending)
-    function automatic int prev_upper_row(input int r, input int col);
-        int r2, t, idx;
-        t = 2*col + (S2N ? 0 : 1);
-        if (!S2N) begin
-            for (r2 = r - 1; r2 >= 0; r2--) begin
-                idx = ((t + overlapping_factor*r2) % 206 + 206) % 206;
-                if (UP_DSP ? T_DSP_OUT[r2*206 + idx] : T_CLB_OUT[r2*206 + idx]) return r2;
-            end
-        end else begin
-            for (r2 = r + 1; r2 < clb_output_cb_in; r2++) begin
-                idx = ((t + overlapping_factor*r2) % 206 + 206) % 206;
-                if (UP_DSP ? T_DSP_OUT[r2*206 + idx] : T_CLB_OUT[r2*206 + idx]) return r2;
-            end
-        end
-        return -1;
-    endfunction
-
-    // the last upper mux in travel order on column col, or -1 if the column has no upper mux
-    //   S2N = 0: largest r with a tap; S2N = 1: smallest r with a tap
-    function automatic int last_upper_row(input int col);
-        int r2, t, idx;
-        t = 2*col + (S2N ? 0 : 1);
-        if (!S2N) begin
-            for (r2 = clb_output_cb_in - 1; r2 >= 0; r2--) begin
-                idx = ((t + overlapping_factor*r2) % 206 + 206) % 206;
-                if (UP_DSP ? T_DSP_OUT[r2*206 + idx] : T_CLB_OUT[r2*206 + idx]) return r2;
-            end
-        end else begin
-            for (r2 = 0; r2 < clb_output_cb_in; r2++) begin
-                idx = ((t + overlapping_factor*r2) % 206 + 206) % 206;
-                if (UP_DSP ? T_DSP_OUT[r2*206 + idx] : T_CLB_OUT[r2*206 + idx]) return r2;
-            end
-        end
-        return -1;
-    endfunction
-
-    // bit col = 1 where lower row k has a tap
-    function automatic logic [W-1:0] low_mask_row(input int k);
-        logic [W-1:0] m;
-        int col, t, idx;
-        m = '0;
-        for (col = 0; col < W; col++) begin
-            t   = 2*col + (S2N ? 0 : 1);
-            idx = ((t + overlapping_factor*k - lower_shift) % 206 + 206) % 206;
-            if (LOW_DSP ? T_DSP_IN[k*206 + idx] : T_CLB_IN[k*206 + idx]) m[col] = 1'b1;
-        end
-        return m;
-    endfunction
+    // tap test inline. They are used only for localparams per row or in the sanity checks.
 
     // number of 1 bits in row 0 of the selected upper table
     function automatic int table_row_taps_up();
@@ -697,8 +642,8 @@ module ConnectionBox_oneway #(
     end
 
     // ------------------------------------------------------------------ wires
-    // tap[r*W + col]    = output of the upper mux at (r, col)
-    wire tap [clb_output_cb_in*W];
+    // trk[col] = the one shared wire of column col: driven by track_in[col] and by every upper mux of that column
+    wire [W-1:0] trk;   // packed: Icarus allows several drivers only on bits of a packed net
     // lmux_o[k][col] = output of the lower mux at lower row k, column col
     wire [W-1:0] lmux_o [clb_in_cb_out];
     // sel_state[row*W + col] = the select bit stored in the latch of the mux at (row, col). It lets a testbench read
@@ -713,8 +658,8 @@ module ConnectionBox_oneway #(
     genvar r, k, col;
 
     // ------------------------------------------------------------------ upper muxes
-    // Muxes on one column are chained in travel order: the first takes the incoming track,
-    // the others take the upper mux before them.
+    // Every upper mux of a column drives the shared wire trk[col] directly: select 1 writes the horizontal
+    // line, select 0 drives z (nothing), so the value already on the wire stays.
     generate
         for (r = 0; r < clb_output_cb_in; r++) begin : CB_rows_up
             for (col = 0; col < W; col++) begin : CB_cols
@@ -722,21 +667,18 @@ module ConnectionBox_oneway #(
                 localparam int T   = 2*col + (S2N ? 0 : 1);                          // W number of this column
                 localparam int IDX = ((T + overlapping_factor*r) % 206 + 206) % 206;   // table column
                 if (UP_DSP ? T_DSP_OUT[r*206 + IDX] : T_CLB_OUT[r*206 + IDX]) begin : g_mux
-                    localparam int PREV     = prev_upper_row(r, col);
-                    localparam int PREV_BIT = (PREV < 0) ? 0 : PREV*W + col;   // keeps the index in range
-
                     assign site_map[r*W + col] = 1'b1;                       // a mux is generated at this position
 
                     logic In_ConnectionBox_sel_latch;
                     DLatch In_ConnectionBox_sel( .d(select[r*W + col]), .enable(cfg_flag), .q(In_ConnectionBox_sel_latch) );
                     assign sel_state[r*W + col] = In_ConnectionBox_sel_latch;     // readback of the stored select bit
 
-                    // upper horizontal line r -> vertical line col
+                    // upper horizontal line r -> shared wire of column col (select 0 = z)
                     mux_2 u_mux (
-                        .I0((PREV < 0) ? track_in[col] : tap[PREV_BIT]),
+                        .I0(1'bz),
                         .I1(W_input_logic[r]),
                         .S(In_ConnectionBox_sel_latch),
-                        .O(tap[r*W + col])
+                        .O(trk[col])
                     );
                 end
             end
@@ -744,20 +686,17 @@ module ConnectionBox_oneway #(
     endgenerate
 
     // ------------------------------------------------------------------ track ends (north <-> south)
-    // No upper mux on column col -> the track simply passes through.
-    // Otherwise the track leaves from the last upper mux (in travel order) on that column.
+    // The track enters the shared wire and leaves from it. With no upper mux at 1 the value passes through.
     generate
         for (col = 0; col < W; col++) begin : CB_track_ends
-            localparam int LAST     = last_upper_row(col);
-            localparam int LAST_BIT = (LAST < 0) ? 0 : LAST*W + col;   // keeps the index in range
-            assign track_out[col] = (LAST < 0) ? track_in[col] : tap[LAST_BIT];
+            assign trk[col]       = track_in[col];
+            assign track_out[col] = trk[col];
         end
     endgenerate
 
     // ------------------------------------------------------------------ lower muxes
-    // A lower mux only reads a vertical line, it never writes it.
-    // u_n2s reads the value AFTER its upper muxes (through route possible), u_s2n reads the entering
-    // value (its lower muxes come before its upper muxes).
+    // A lower mux only reads the shared wire, it never writes it. Every lower mux, in both blocks,
+    // reads the same wire trk[col] that the upper muxes write.
     generate
         for (k = 0; k < clb_in_cb_out; k++) begin : CB_rows_low
             for (col = 0; col < W; col++) begin : CB_cols
@@ -772,33 +711,28 @@ module ConnectionBox_oneway #(
                     DLatch out_ConnectionBox_sel( .d(select[row*W + col]), .enable(cfg_flag), .q(out_ConnectionBox_sel_latch) );
                     assign sel_state[row*W + col] = out_ConnectionBox_sel_latch;  // readback of the stored select bit
 
-                    // vertical line col -> lower horizontal line k (chain value passes on when the select bit is 0)
-                    if (S2N) begin : g_entering
-                        mux_2 u_mux (
-                            .I0(chain_in[k][col]),
-                            .I1(track_in[col]),
-                            .S(out_ConnectionBox_sel_latch),
-                            .O(lmux_o[k][col])
-                        );
-                    end else begin : g_after_upper
-                        mux_2 u_mux (
-                            .I0(chain_in[k][col]),
-                            .I1(track_out[col]),
-                            .S(out_ConnectionBox_sel_latch),
-                            .O(lmux_o[k][col])
-                        );
-                    end
+                    // shared wire col -> lower horizontal line k (chain value passes on when the select bit is 0)
+                    mux_2 u_mux (
+                        .I0(chain_in[k][col]),
+                        .I1(trk[col]),
+                        .S(out_ConnectionBox_sel_latch),
+                        .O(lmux_o[k][col])
+                    );
+                end else begin : g_pass
+                    // no mux at this position: the chain value passes on unchanged (a z stays z; a gate or
+                    // an AND/OR mask would turn z into x)
+                    assign lmux_o[k][col] = chain_in[k][col];
                 end
             end
         end
     endgenerate
 
     // ------------------------------------------------------------------ chain out
+    // One whole-row assign. (Per-bit assigns of chain_out here made Vivado xelab hang in its
+    // "Pass Through" optimizer for hours.)
     generate
         for (k = 0; k < clb_in_cb_out; k++) begin : CB_chain_out
-            localparam logic [W-1:0] M = low_mask_row(k);
-            // a column without a mux passes the chain on
-            assign chain_out[k] = (chain_in[k] & ~M) | (lmux_o[k] & M);
+            assign chain_out[k] = lmux_o[k];
         end
     endgenerate
 
