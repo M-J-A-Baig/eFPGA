@@ -21,15 +21,15 @@ jobs:
         uses: actions/checkout@v5
 
       # 1b. Safety net: extra files must never be in the repository
-      #     (Claude Code setup files, run output of the testbench, simulator leftovers)
+      #     (setup file and run output)
       - name: Block extra files
         shell: bash
         run: |
-          claude_files="$(git ls-files | grep -E '^(CLAUDE\.md|CLAUDE\.local\.md|\.claude/|sim/)' | grep -vE '^sim/out/mux_init_[^/]*\.csv$' || true)"
+          private_files="$(git ls-files | grep -E '^(\.[^/]+(/|$)|[^/]+\.md$|sim/)' | grep -vE '^(\.github/|\.gitignore$|\.gitattributes$|README\.md$|sim/out/mux_init_[^/]*\.csv$)' || true)"
           output_files="$(git ls-files | grep -E '(^|/)mux_(map|locations|values)_[^/]*$' || true)"
           stray_init="$(git ls-files | grep -E '(^|/)mux_init_[^/]*\.csv$' | grep -vE '^sim/out/' || true)"
           leftovers="$(git ls-files | grep -E '(^|/)(xsim\.dir|\.Xil)/|(^|/)(compile|elaborate|run)\.log$|(^|/)(xvlog|xelab|xsim|webtalk)[^/]*\.(log|jou|pb)$|\.(vvp|wdb|before-install|bak|orig|rej)$|(^|/)tb_snap(\.|/|$)' || true)"
-          bad="$(printf '%s\n' "$claude_files" "$output_files" "$stray_init" "$leftovers" | sed '/^$/d')"
+          bad="$(printf '%s\n' "$private_files" "$output_files" "$stray_init" "$leftovers" | sed '/^$/d')"
           if [ -n "$bad" ]; then
             echo "These extra files must not be in the repository:"
             echo "$bad"
